@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hard Count</title>
+<meta name="claude:search" content="Hard Count, a football card game for one player against a bot. Draw player cards, spend payroll to fill a 12-spot offense and defense, then secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
+<meta name="theme-color" content="#0b3a22">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;
+  --turf:#1d7a43;--turf2:#1a713d;--deep:#0b3a22;--chalk:#fbfaf2;--ink:#14231a;--line:#ffd91c;
+  --anvils:#cf3f22;--comets:#4a3bc4;
+  --role:#fbfaf2;--starter:#a9d6f7;--star:#ff9fc2;--superstar:#14231a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--chalk);font:500 16px/1.35 Archivo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+#app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* scoreboard */
+.score{display:grid;grid-template-columns:1fr auto 1fr;flex:none;padding-top:env(safe-area-inset-top);background:var(--deep)}
+.club{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;height:52px}
+.club.r{flex-direction:row-reverse}
+.club b{font-size:32px;font-weight:900;font-stretch:88%;line-height:1;font-variant-numeric:tabular-nums}
+.club span{font-weight:700;font-stretch:78%;font-size:16px;line-height:1.1}
+.club small{display:block;font-size:13px;font-weight:500}
+.r span{text-align:right}
+.anvils{background:var(--anvils)}.comets{background:var(--comets)}
+.qtr{display:grid;place-content:center;text-align:center;padding:0 12px;font-weight:600;font-stretch:84%;font-size:14px;line-height:1.15}
+.qtr b{font-size:20px;font-weight:900}
+
+/* the painted field */
+.field{flex:1;overflow-y:auto;padding:10px 10px 12px;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;min-height:44px}
+.bar h2{font-size:19px;font-weight:800;font-stretch:84%;line-height:1.1}
+.tabs{display:flex;flex:none;background:var(--deep);border-radius:8px;padding:3px}
+.tabs button{min-height:38px;padding:0 12px;border-radius:6px;font-weight:700;font-stretch:84%;font-size:15px}
+.tabs [aria-pressed=true]{background:var(--chalk);color:var(--ink)}
+.unit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;position:relative;padding:4px 0 10px}
+.unit+.unit{border-top:3px solid var(--chalk);padding-top:8px}
+.lane{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-weight:700;font-stretch:82%;font-size:14px}
+.lane b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.unit .t{grid-column:1/-1;font-size:14px;font-weight:600;padding:0 4px}
+.p{display:flex;align-items:center;gap:6px;height:44px;padding:0 7px;border-radius:5px;text-align:left;color:var(--ink);background:var(--role);box-shadow:0 2px 0 #0003}
+.p.wide{grid-column:span 2}
+.p span{flex:1;font-weight:700;font-stretch:66%;font-size:15px;line-height:1.02;overflow:hidden}
+.p small{display:block;font-weight:600;font-size:13px}
+.p b{font-size:20px;font-weight:900;font-stretch:80%}
+.p.starter{background:var(--starter)}.p.star{background:var(--star)}
+.p.superstar{background:var(--superstar);color:var(--line)}
+.p.walkon{background:none;color:var(--chalk);box-shadow:inset 0 0 0 2px #fff6}
+.p.new{outline:3px solid var(--line);outline-offset:-1px}
+
+/* bottom panel */
+.panel{flex:none;background:var(--chalk);color:var(--ink);padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:9px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.cash{font-size:16px;font-weight:600}.cash b{font-size:26px;font-weight:900;font-stretch:85%;margin-right:4px}
+.go{min-height:50px;padding:6px 18px;border-radius:9px;background:var(--line);color:var(--ink);font-weight:800;font-stretch:90%;font-size:17px;box-shadow:0 3px 0 #c9a500;line-height:1.1}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a500}
+.go:disabled{background:#dcdccb;box-shadow:none;color:#5c665d;transform:none}
+.go.full{width:100%}
+.alt{min-height:44px;padding:4px 14px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;font-stretch:86%;font-size:15px;line-height:1.1}
+.alt:disabled{opacity:.4}
+.hand{display:flex;gap:7px;overflow-x:auto;margin:0 -12px;padding:4px 12px 6px;scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+@media(hover:hover) and (pointer:fine){.hand{scrollbar-width:thin}.hand::-webkit-scrollbar{display:block;height:8px}.hand::-webkit-scrollbar-thumb{background:#14231a88;border-radius:4px}}
+.c{flex:none;width:92px;height:118px;border-radius:7px;padding:6px 7px;display:flex;flex-direction:column;text-align:left;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.c i{font-style:normal;display:flex;justify-content:space-between;font-weight:800;font-size:14px;font-stretch:84%}
+.c b{font-size:34px;font-weight:900;font-stretch:82%;line-height:1;margin:auto 0 2px}
+.c span{font-weight:700;font-stretch:66%;font-size:15px;line-height:1.02}
+.c.starter{background:var(--starter)}.c.star{background:var(--star)}.c.superstar{background:var(--superstar);color:var(--line)}
+.c.no{opacity:.45}
+.c[aria-pressed=true]{outline:4px solid var(--line);outline-offset:-1px;opacity:1}
+.info{min-height:58px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.info p{font-size:15px;line-height:1.25}.info strong{font-weight:800}
+.info .go{flex:none;padding:6px 14px}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.deck{height:92px;border-radius:9px;color:var(--chalk);background:var(--deep);font-weight:800;font-size:18px;font-stretch:88%;line-height:1.2}
+.deck small{display:block;font-weight:500;font-size:14px;font-stretch:90%}
+.deck:disabled{opacity:.45}
+
+/* calls */
+.call{display:grid;gap:6px;margin-bottom:14px}
+.call h3{font-size:19px;font-weight:800;font-stretch:84%}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.o{background:var(--deep);border-radius:9px;padding:8px 8px 9px;text-align:left;display:grid;gap:5px;align-content:start}
+.o strong{font-weight:800;font-stretch:80%;font-size:16px}
+.o .vs{font-weight:900;font-size:24px;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
+.o .vs small{font-size:14px;font-weight:600}
+.o p{font-size:13px;line-height:1.2;font-stretch:88%}.o p b{display:block;font-size:15px;font-stretch:80%;font-weight:800}
+.o[aria-pressed=true]{background:var(--line);color:var(--ink)}
+
+/* the drive: ball travels to the margin, yellow line marks a touchdown */
+.drive{display:grid;gap:12px}
+.drive h2{font-size:26px;font-weight:900;font-stretch:88%;line-height:1.08}
+.strip{position:relative;height:112px;border:3px solid var(--chalk);border-radius:4px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#fff5 0 2px,transparent 2px 10%),var(--turf2)}
+.strip .ez{position:absolute;inset:0 0 0 auto;width:20%;display:grid;place-content:center;font-weight:900;font-size:19px;font-stretch:70%;text-align:center;line-height:1}
+.strip .ez span{writing-mode:vertical-rl}
+.strip .mk{position:absolute;top:0;bottom:0;width:4px;background:var(--chalk)}
+.strip .mk.td{background:var(--line);width:5px}
+.strip .mk em{position:absolute;bottom:5px;left:8px;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+.ball{position:absolute;top:34px;width:38px;height:24px;margin-left:-19px;animation:go 1.1s cubic-bezier(.3,.7,.3,1) both}
+@keyframes go{from{left:38%}}
+.res{font-size:40px;font-weight:900;font-stretch:96%;line-height:1;animation:pop .3s 1s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.why div{background:var(--deep);border-radius:8px;padding:9px 10px}
+.why h3{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;font-stretch:84%;margin-bottom:5px}
+.why h3 b{font-size:28px;font-weight:900}
+.why p{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-stretch:80%;line-height:1.35}
+.why p.x{color:var(--line);font-weight:700}
+
+/* start and end */
+.home{flex:1;overflow-y:auto;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px);padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.home h1{font-size:clamp(66px,23vw,112px);font-weight:900;font-stretch:72%;line-height:.8;letter-spacing:-.02em}
+.home h1 span{display:block}.home h1 span+span{margin-left:.35em}
+.home>p{font-size:17px;max-width:34ch}
+.pick{display:grid;gap:10px}
+.team{border-radius:10px;padding:14px 16px;text-align:left;display:grid;gap:3px;box-shadow:0 4px 0 #0004}
+.team strong{font-size:25px;font-weight:900;font-stretch:86%;line-height:1.1}
+.team em{font-style:normal;font-weight:700;font-size:15px}
+.home ol{margin:0;padding-left:22px;display:grid;gap:7px;font-size:16px;line-height:1.35}
+.home h2{font-size:20px;font-weight:800;font-stretch:86%}
+.log{width:100%;border-collapse:collapse;font-size:15px;font-stretch:84%}
+.log td,.log th{padding:7px 4px;text-align:left;border-bottom:2px solid #fff5;font-weight:600;vertical-align:top}
+dialog{border:0;border-radius:12px;padding:18px;width:min(92vw,400px);max-height:84dvh;overflow:auto;background:var(--chalk);color:var(--ink)}
+dialog::backdrop{background:#0b3a22cc}
+dialog h2{font-size:24px;font-weight:900;font-stretch:84%;margin-bottom:6px;line-height:1.1}
+dialog p{margin-bottom:12px}dialog .btns{display:grid;gap:9px}
+dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.icon{width:44px;height:44px;font-weight:800;font-size:14px;font-stretch:80%}
+@media(max-height:700px){.p{height:38px}.c{height:104px}.c b{font-size:28px}.field{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script src="engine.js"></script>
+<script>
+{
+const { LANES, LANE_NAME, TIERS, ABILITIES, TEAMS, REC_SLOTS } = HC;
+const $ = id => document.getElementById(id), app = $('app'), dlg = $('dlg');
+const KEY = 'hard-count-v1';
+const store = { get(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } },
+                set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} } };
+const RESULT = { td: 'Touchdown', fg: 'Field goal', stop: 'Stopped', turnover: 'Turnover' };
+const ORD = ['', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter', 'Overtime'];
+const POS = { QB: 'Quarterback', RB: 'Running back', OL: 'Offensive line', REC: 'Receiver', DL: 'Defensive line', LB: 'Linebacker', DB: 'Defensive back' };
+const ORDER = ['QB', 'RB', 'OL', 'REC', 'DL', 'LB', 'DB'];
+
+/* S is plain JSON, so a game survives the phone dropping the tab. */
+let S = store.get() || { phase: 'home', sound: true };
+const me = () => S.g.sides[0], bot = () => S.g.sides[1];
+const short = c => c.tier === 'walkon' ? 'Walk-on' : c.name.split(' ').slice(1).join(' ') || c.name;
+
+/* ── sound ── */
+let ac;
+function tone(f, d, t = 0, type = 'triangle', v = .07) {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + d);
+    o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d);
+  } catch (e) {}
+}
+const sfx = { tap: () => tone(330, .06), sign: () => { tone(440, .08); tone(660, .12, .06); }, snap: () => { tone(160, .1, 0, 'square', .05); tone(160, .1, .14, 'square', .05); },
+  td: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 1 + i * .1)), fg: () => [523, 659].forEach((f, i) => tone(f, .25, 1 + i * .12)),
+  stop: () => tone(196, .35, 1, 'sawtooth', .04), turnover: () => [262, 196, 147].forEach((f, i) => tone(f, .3, 1 + i * .13, 'sawtooth', .04)) };
+
+/* ── flow ── */
+function start(team) {
+  const other = team === 'anvils' ? 'comets' : 'anvils';
+  S = { phase: 'sign', sound: S.sound, team, g: HC.newGame(team, other), log: [], tab: 'me' };
+  beginSigning();
+}
+function beginSigning() {
+  S.seenMe = HC.snapshot(me()); S.seenBot = HC.snapshot(bot());
+  S.undo = []; S.sel = null; S.tab = 'me'; S.phase = 'sign';
+}
+function drawOne(which) {
+  const c = HC.draw(me(), which);
+  if (c) { S.drawn.push(c.id); S.left--; }
+  if (!S.left || !(me().offDeck.length + me().defDeck.length)) { const d = S.drawn; beginSigning(); S.drawn = d; }
+}
+function showLineups() {
+  const g = S.g;
+  if (g.quarter > 1) HC.botDraw(bot(), Math.random);
+  HC.botSetup(bot(), S.seenMe, g.quarter);
+  S.botCalls = HC.botCalls(bot(), me(), g.quarter, Math.random);
+  S.calls = { attack: null, defend: null }; S.tab = 'calls'; S.phase = 'calls';
+}
+function snap() {
+  S.final = [{ ...S.calls }, { ...S.botCalls }];
+  S.final[1].attack = HC.botAudible(bot(), me(), S.botCalls.attack, S.calls.defend, S.g.quarter);
+  S.botSwitched = S.final[1].attack !== S.botCalls.attack;
+  if (HC.canAudible(me())) S.phase = 'audible'; else resolve();
+}
+function resolve() {
+  const q = S.g.quarter;
+  S.drives = HC.playQuarter(S.g, S.final);
+  S.log.push({ q, d: S.drives.map(r => ({ lane: r.lane, result: r.result, points: r.points })) });
+  S.phase = 'drive'; S.step = 0; sfx[S.drives[0].result]();
+}
+function nextStep() {
+  if (S.step === 0) { S.step = 1; sfx[S.drives[1].result](); return; }
+  if (HC.isOver(S.g)) { S.phase = 'end'; return; }
+  HC.nextQuarter(S.g); S.left = HC.QUARTER_DRAW; S.drawn = []; S.phase = 'draw'; S.tab = 'me';
+}
+
+/* ── pieces ── */
+/* While the first drive is on screen the second one is still a secret. */
+const shownScore = i => S.g.sides[i].score - (S.phase === 'drive' && S.step === 0 && i === 1 ? S.drives[1].points : 0);
+function scoreboard() {
+  const club = (i, cls) => { const s = S.g.sides[i], t = TEAMS[s.team];
+    return `<div class="club ${s.team} ${cls}"><span>${t.city}<small>${i ? 'Bot' : 'You'}</small></span><b>${shownScore(i)}</b></div>`; };
+  return `<header class="score">${club(0, '')}<button class="qtr" id="menu" data-act="menu" aria-label="${ORD[S.g.quarter]}. Open menu"><b>${S.g.quarter > 4 ? 'OT' : 'Q' + S.g.quarter}</b><span aria-hidden="true">Menu</span></button>${club(1, 'r')}</header>`;
+}
+function tile(s, slot, own, cls = '') {
+  const c = s.slots[slot], isNew = own && S.undo && S.undo.some(u => u.card.id === c.id);
+  return `<button class="p ${c.tier} ${cls} ${isNew ? 'new' : ''}" id="t-${own ? 'm' : 'b'}-${slot}" data-act="player" data-slot="${slot}" data-own="${own ? 1 : ''}"><span>${short(c)}<small>${c.label}${c.ability ? ' ★' : ''}</small></span><b>${c.power}</b></button>`;
+}
+function board(s, own) {
+  const recs = l => REC_SLOTS.filter(r => s.routes[r] === l), pw = ks => ks.reduce((t, k) => t + s.slots[k].power, 0);
+  const sh = recs('short'), dp = recs('deep'), at = n => n ? tile(s, n, own) : '<span></span>';
+  const heads = f => LANES.map(l => `<div class="lane">${LANE_NAME[l].replace(' pass', '')}<b>${f(l)}</b></div>`).join('');
+  return `<section class="unit" aria-label="Offense"><div class="t">Offense</div>${heads(l => l === 'run' ? pw(['RB', 'OL']) : pw(['QB', ...recs(l)]))}
+    ${tile(s, 'RB', own)}${tile(s, 'QB', own, 'wide')}${tile(s, 'OL', own)}${at(sh[0])}${at(dp[0])}<span></span>${at(sh[1])}${at(dp[1])}</section>
+  <section class="unit" aria-label="Defense"><div class="t">Defense</div>${heads(l => pw(HC.DEF_SLOTS[l]))}
+    ${[0, 1].map(i => LANES.map(l => tile(s, HC.DEF_SLOTS[l][i], own)).join('')).join('')}</section>`;
+}
+const tabs = list => `<div class="tabs">${list.map(([k, n]) => `<button id="tab-${k}" data-act="tab" data-k="${k}" aria-pressed="${S.tab === k}">${n}</button>`).join('')}</div>`;
+const money = n => '$' + n + 'M';
+const describe = c => c.ability ? `<strong>${ABILITIES[c.ability].name}:</strong> ${ABILITIES[c.ability].text}` : `${TIERS[c.tier].name}. No special ability.`;
+
+function handCards() {
+  const s = me(), h = s.hand.slice().sort((a, b) => ORDER.indexOf(a.pos) - ORDER.indexOf(b.pos) || b.power - a.power);
+  return h.map(c => `<button class="c ${c.tier} ${c.cost > s.money && S.phase === 'sign' ? 'no' : ''}" id="c-${c.id}" data-act="pick" data-id="${c.id}" aria-pressed="${S.sel === c.id}" aria-label="${c.name}, ${POS[c.pos]}, ${TIERS[c.tier].name}, power ${c.power}, costs ${money(c.cost)}"><i>${c.label}<span>${money(c.cost)}</span></i><b>${c.power}</b><span>${short(c)}${c.ability ? ' ★' : ''}</span></button>`).join('');
+}
+function info() {
+  const s = me(), c = s.hand.find(x => x.id === S.sel);
+  if (!c) return `<div class="info"><p>${S.undo.length ? 'Sign more players, or keep the money for next quarter.' : 'Tap a card to see what it does. Tap a receiver on the field to change lanes.'}</p></div>`;
+  const old = s.slots[HC.slotFor(s, c)], worse = old.power >= c.power;
+  const label = c.cost > s.money ? `Costs ${money(c.cost)}` : `Sign for ${money(c.cost)}`;
+  return `<div class="info"><p><strong>${c.name}</strong><br>${describe(c)}${old.tier !== 'walkon' ? ` Replaces ${short(old)} (${old.power}).` : ''}${worse ? ' That would not add power.' : ''}</p><button class="go" id="sign" data-act="sign" ${c.cost > s.money ? 'disabled' : ''}>${label}</button></div>`;
+}
+
+const views = {
+  home: () => `<div class="home"><h1><span>Hard</span><span>Count</span></h1>
+    <p>Build a football team you can afford, then outguess the other sideline.</p>
+    <div class="pick"><h2>Choose your team</h2>${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="team-${k}" data-act="team" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span></button>`).join('')}</div>
+    <h2>How a quarter works</h2><ol><li>Get $6M. Sign players to replace your walk-ons.</li><li>Both lineups are shown.</li><li>Secretly pick one matchup to attack and one to defend. The one you defend gets +6.</li><li>Win your matchup to score: by 1 for a field goal, by 7 for a touchdown.</li></ol></div>`,
+  draw: () => scoreboard() + `<div class="field"><div class="bar"><h2>${tabTitle()}</h2>${tabs([['me', 'Yours'], ['bot', 'Theirs']])}</div>${board(S.tab === 'bot' ? bot() : me(), S.tab !== 'bot')}</div>
+    <div class="panel"><p><strong>Draw ${S.left} ${S.left === 1 ? 'card' : 'cards'}.</strong> Pick a deck for each one.</p><div class="decks">${[['off', 'Offense', 'QB, RB, OL, WR, TE'], ['def', 'Defense', 'DL, LB, DB']].map(([k, n, p]) => { const d = me()[k + 'Deck']; return `<button class="deck" id="deck-${k}" data-act="draw" data-k="${k}" ${d.length ? '' : 'disabled'}>${n}<small>${p}</small><small>${d.length} left</small></button>`; }).join('')}</div><div class="hand" id="hand">${handCards()}</div></div>`,
+  sign: () => scoreboard() + `<div class="field"><div class="bar"><h2>${tabTitle()}</h2>${tabs([['me', 'Yours'], ['bot', 'Theirs']])}</div>${board(S.tab === 'bot' ? S.seenBot : me(), S.tab !== 'bot')}</div>
+    <div class="panel">${info()}<div class="hand" id="hand">${handCards()}</div>
+    <div class="row"><span class="cash"><b>${money(me().money)}</b>to spend</span><button class="alt" id="undo" data-act="undo" ${S.undo.length ? '' : 'disabled'}>Undo</button><button class="go" id="lock" data-act="lock">Show lineups</button></div></div>`,
+  calls: () => {
+    const q = S.g.quarter, m = (o, d, l, k) => HC.matchup(o, d, l, k, q);
+    const opt = (kind, l) => {
+      const mine = kind === 'attack', o = mine ? me() : bot(), d = mine ? bot() : me();
+      const open = m(o, d, l, null), key = m(o, d, l, l);
+      const lines = mine ? [['Undefended', open], ['Defended', key]] : [['If you defend', key], ['If you don’t', open]];
+      return `<button class="o" id="${kind}-${l}" data-act="call" data-kind="${kind}" data-l="${l}" aria-pressed="${S.calls[kind] === l}"><strong>${LANE_NAME[l]}</strong><span class="vs">${open.offTotal}<small> vs </small>${open.defTotal}</span>${lines.map(([n, r]) => `<p>${n}<b>${RESULT[r.result]}</b></p>`).join('')}</button>`;
+    };
+    const body = S.tab === 'calls' ? `<section class="call"><h3>Your ball: attack where?</h3><div class="opts">${LANES.map(l => opt('attack', l)).join('')}</div></section>
+      <section class="call"><h3>Their ball: defend where?</h3><div class="opts">${LANES.map(l => opt('defend', l)).join('')}</div></section>` : board(S.tab === 'bot' ? bot() : me(), S.tab !== 'bot');
+    const ready = S.calls.attack && S.calls.defend;
+    return scoreboard() + `<div class="field"><div class="bar"><h2>${S.tab === 'calls' ? 'Secret calls' : tabTitle()}</h2>${tabs([['calls', 'Calls'], ['me', 'Yours'], ['bot', 'Theirs']])}</div>${body}</div>
+      <div class="panel"><button class="go full" id="snap" data-act="snap" ${ready ? '' : 'disabled'}>${ready ? 'Snap the ball' : S.calls.attack ? 'Pick a matchup to defend' : 'Pick a matchup to attack'}</button></div>`;
+  },
+  audible: () => {
+    const q = S.g.quarter, k = S.botCalls.defend;
+    return scoreboard() + `<div class="field"><div class="drive"><h2>They are defending the ${LANE_NAME[k].toLowerCase()}.</h2><p>${short(HC.has(me(), 'audible'))} can change your attack. This works once a game.</p>
+      <div class="opts">${LANES.map(l => { const r = HC.matchup(me(), bot(), l, k, q); return `<button class="o" id="aud-${l}" data-act="audible" data-l="${l}"><strong>${LANE_NAME[l]}</strong><span class="vs">${r.offTotal}<small> vs </small>${r.defTotal}</span><p>${l === S.calls.attack ? 'Keep your call' : 'Switch to this'}<b>${RESULT[r.result]}</b></p></button>`; }).join('')}</div></div></div>`;
+  },
+  drive: () => {
+    const i = S.step, r = S.drives[i], mine = i === 0, pct = Math.max(5, Math.min(90, 38 + r.margin * 6));
+    const list = l => l.map(([n, v, x]) => `<p class="${x ? 'x' : ''}"><span>${n}</span><span>${x && v > 0 ? '+' : ''}${v}</span></p>`).join('');
+    const guess = r.key === r.lane ? (mine ? 'They saw it coming.' : 'You read it.') : `${mine ? 'They' : 'You'} defended the ${LANE_NAME[r.key].toLowerCase()}.`;
+    const note = r.note === 'nofly' ? 'No-fly zone turned a touchdown into a field goal.' : r.note === 'hawk' ? 'Ball hawk made this a turnover.' : '';
+    const by = r.margin > 0 ? `Won by ${r.margin}` : r.margin < 0 ? `Lost by ${-r.margin}` : 'A tie goes to the defense';
+    const last = !mine && HC.isOver(S.g);
+    return scoreboard() + `<div class="field"><div class="drive"><h2>${mine ? 'Your' : 'Their'} ball: ${LANE_NAME[r.lane].toLowerCase()}. ${guess}</h2>${!mine && S.botSwitched ? '<p>They called an audible and switched to this at the line.</p>' : ''}
+      <div class="strip" role="img" aria-label="${by}"><div class="ez ${S.g.sides[i].team === 'anvils' ? 'comets' : 'anvils'}"><span>${TEAMS[S.g.sides[1 - i].team].short}</span></div><div class="mk" style="left:38%"><em>Even</em></div><div class="mk td" style="left:80%"></div>
+      <svg class="ball" key="${i}" style="left:${pct}%" viewBox="0 0 38 24" aria-hidden="true"><path d="M1 12Q19-10 37 12 19 34 1 12Z" fill="#8a4a20" stroke="#fbfaf2" stroke-width="2"/><path d="M12 12h14M15 9v6M19 9v6M23 9v6" stroke="#fbfaf2" stroke-width="2"/></svg></div>
+      <div aria-live="polite"><div class="res">${RESULT[r.result]}${r.points ? ' +' + r.points : ''}</div><p>${by}. ${note}${r.result === 'turnover' && S.g.quarter < 4 ? ` ${mine ? 'They get' : 'You get'} +3 on the next drive.` : ''}</p></div>
+      <div class="why"><div><h3>Offense<b>${r.offTotal}</b></h3>${list(r.off)}</div><div><h3>Defense<b>${r.defTotal}</b></h3>${list(r.def)}</div></div></div></div>
+      <div class="panel"><button class="go full" id="next" data-act="next">${mine ? 'Next: their ball' : last ? 'Final score' : S.g.quarter === 4 ? 'Go to overtime' : 'Start the ' + ORD[S.g.quarter + 1]}</button></div>`;
+  },
+  end: () => {
+    const [a, b] = S.g.sides.map(s => s.score);
+    const cell = d => `<td>${LANE_NAME[d.lane]}<br>${RESULT[d.result]}${d.points ? ' +' + d.points : ''}</td>`;
+    return scoreboard() + `<div class="home" style="padding-top:22px"><h1 style="font-size:64px;line-height:.9">${a > b ? 'You win' : a < b ? 'You lose' : 'Tie game'}</h1><p>${TEAMS[me().team].name} ${a}, ${TEAMS[bot().team].name} ${b}</p>
+      <table class="log"><thead><tr><th>Quarter</th><th>Your ball</th><th>Their ball</th></tr></thead><tbody>${S.log.map(x => `<tr><td>${x.q > 4 ? 'OT' : x.q}</td>${cell(x.d[0])}${cell(x.d[1])}</tr>`).join('')}</tbody></table>
+      <div class="pick"><button class="go" id="again" data-act="again">Play again</button><button class="team ${bot().team}" id="swap" data-act="team" data-k="${bot().team}"><strong style="font-size:19px">Play as the ${TEAMS[bot().team].name}</strong></button></div></div>`;
+  },
+};
+const tabTitle = () => S.tab === 'bot' ? (S.phase === 'calls' ? 'Their lineup' : 'Their last lineup') : 'Your lineup';
+
+let lastPhase = null;
+function render() {
+  const h = $('hand'), x = h ? h.scrollLeft : 0, f = document.querySelector('.field'), y = f && lastPhase === S.phase ? f.scrollTop : 0, focus = document.activeElement && document.activeElement.id;
+  app.innerHTML = views[S.phase]();
+  if ($('hand')) $('hand').scrollLeft = x;
+  const nf = document.querySelector('.field'); if (nf) nf.scrollTop = y;
+  if (focus && $(focus)) $(focus).focus({ preventScroll: true });
+  lastPhase = S.phase; store.set(S);
+}
+
+/* ── dialogs ── */
+function openDialog(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+function playerDialog(slot, own) {
+  const s = own ? me() : S.phase === 'sign' ? S.seenBot : bot(), c = s.slots[slot];
+  const movable = own && S.phase === 'sign' && REC_SLOTS.includes(slot), to = s.routes[slot] === 'short' ? 'deep' : 'short';
+  openDialog(`<h2 id="dlg-t">${c.name}</h2><p>${c.tier === 'walkon' ? `Free fill-in with 1 power. Sign a ${POS[c.pos].toLowerCase()} to replace this spot.` : `${POS[c.pos]}, ${TIERS[c.tier].name.toLowerCase()}, power ${c.power}.<br>${describe(c)}`}</p>
+    ${movable ? `<p>In the ${s.routes[slot]} lane. Each lane needs at least one receiver.</p>` : ''}
+    <div class="btns">${movable ? `<button class="go" data-act="move" data-slot="${slot}">Move to the ${to} lane</button>` : ''}<button class="alt" data-act="close">Close</button></div>`);
+}
+function menu() {
+  openDialog(`<h2 id="dlg-t">Rules</h2><ul><li><strong>Run:</strong> RB + OL against 2 DL.</li><li><strong>Short pass:</strong> QB + short receivers against 2 LB.</li><li><strong>Deep pass:</strong> QB + deep receivers against 2 DB.</li>
+    <li>Defending the right matchup adds +6.</li><li>Win by 7 or more: touchdown, 7 points. Win by 1 to 6: field goal, 3 points. A tie is a stop.</li><li>Lose by 8 or more: turnover. The other team gets +3 next quarter.</li><li>Signed players stay all game. Unspent money carries over.</li><li>Tied after 4 quarters: one overtime quarter.</li></ul>
+    <div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button class="alt" data-act="quit">Quit this game</button></div>`);
+}
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+const acts = {
+  team: d => { sfx.sign(); start(d.k); }, again: () => { sfx.sign(); start(S.team); },
+  tab: d => { S.tab = d.k; }, draw: d => { sfx.tap(); drawOne(d.k); },
+  pick: d => { S.sel = S.sel === d.id ? null : d.id; S.tab = 'me'; },
+  sign: () => { const c = me().hand.find(x => x.id === S.sel), r = c && HC.sign(me(), c); if (r) { S.undo.push(r); S.sel = null; S.tab = 'me'; sfx.sign(); } },
+  undo: () => { const r = S.undo.pop(); if (r) HC.undoSign(me(), r); },
+  lock: () => { sfx.tap(); showLineups(); },
+  call: d => { S.calls[d.kind] = d.l; sfx.tap(); },
+  snap: () => { sfx.snap(); snap(); },
+  audible: d => { if (d.l !== S.calls.attack) { me().audibleUsed = true; S.final[0].attack = d.l; } resolve(); },
+  next: () => nextStep(),
+  player: d => { playerDialog(d.slot, !!d.own); return false; }, menu: () => { menu(); return false; },
+  move: d => { HC.moveReceiver(me(), d.slot); dlg.close(); sfx.tap(); },
+  sound: () => { S.sound = !S.sound; store.set(S); menu(); sfx.tap(); return false; },
+  quit: () => { dlg.close(); S = { phase: 'home', sound: S.sound }; }, close: () => { dlg.close(); return false; },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  if (acts[b.dataset.act](b.dataset) !== false) render();
+});
+/* In the draw phase a tapped card only shows its details. */
+const pick = acts.pick;
+acts.pick = d => { if (S.phase !== 'draw') return pick(d); const c = me().hand.find(x => x.id === d.id);
+  openDialog(`<h2 id="dlg-t">${c.name}</h2><p>${POS[c.pos]}, power ${c.power}, ${money(c.cost)}.<br>${describe(c)}</p><div class="btns"><button class="alt" data-act="close">Close</button></div>`); return false; };
+try { render(); } catch (e) { S = { phase: 'home', sound: true }; render(); }
+}
+</script>
+</body>
+</html>

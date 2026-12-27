@@ -27,6 +27,7 @@ Two iOS limitations worth knowing:
 | `icon-192.png` / `icon-512.png` | App icons, `purpose: any` (full-bleed artwork) |
 | `icon-maskable-192.png` / `icon-maskable-512.png` | App icons, `purpose: maskable` (artwork inset into the 80% safe zone) |
 | `ww4-logo.png` | Logo asset used by the multiplayer page |
+| `hard-count/` | **Hard Count**, a separate football card game prototype — see its own README |
 | `devserver.py` | Local dev server that sends `no-store`, so edits are never masked by cache |
 | `netlify.toml` | Deploy config — keeps the service worker from going stale on Netlify's CDN |
 
