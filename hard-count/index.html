@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hard Count</title>
-<meta name="claude:search" content="Hard Count, a football card game for one player against a bot. Draw player cards, spend payroll to fill a 12-spot offense and defense, then secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
+<meta name="claude:search" content="Hard Count, a football card collecting and deck building game for one player against four bot rivals. Collect 100 players with coins and goals, build a 30-card deck, then spend payroll and secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
 <meta name="theme-color" content="#0b3a22">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:light;
   --turf:#1d7a43;--turf2:#1a713d;--deep:#0b3a22;--chalk:#fbfaf2;--ink:#14231a;--line:#ffd91c;
-  --anvils:#cf3f22;--comets:#4a3bc4;
+  --anvils:#cf3f22;--comets:#4a3bc4;--foghorns:#1f5f8b;--mirage:#a8206a;
+  --teal:#0d7377;--navy:#1f2f73;--brown:#7a4a1d;--black:#33383a;
   --role:#fbfaf2;--starter:#a9d6f7;--star:#ff9fc2;--superstar:#14231a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -30,7 +31,8 @@ h1,h2,h3,p{margin:0}
 .club span{font-weight:700;font-stretch:78%;font-size:16px;line-height:1.1}
 .club small{display:block;font-size:13px;font-weight:500}
 .r span{text-align:right}
-.anvils{background:var(--anvils)}.comets{background:var(--comets)}
+.anvils{background:var(--anvils)}.comets{background:var(--comets)}.foghorns{background:var(--foghorns)}.mirage{background:var(--mirage)}
+.teal{background:var(--teal)}.navy{background:var(--navy)}.brown{background:var(--brown)}.black{background:var(--black)}
 .qtr{display:grid;place-content:center;text-align:center;padding:0 12px;font-weight:600;font-stretch:84%;font-size:14px;line-height:1.15}
 .qtr b{font-size:20px;font-weight:900}
 
@@ -134,7 +136,48 @@ dialog::backdrop{background:#0b3a22cc}
 dialog h2{font-size:24px;font-weight:900;font-stretch:84%;margin-bottom:6px;line-height:1.1}
 dialog p{margin-bottom:12px}dialog .btns{display:grid;gap:9px}
 dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
-.icon{width:44px;height:44px;font-weight:800;font-size:14px;font-stretch:80%}
+
+/* club screens */
+.club-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.club-top h1{font-size:25px;font-weight:900;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
+.club-top p{font-size:14px;font-weight:600}
+.coins{flex:none;text-align:right;font-size:14px;font-weight:600;line-height:1.1}.coins b{display:block;font-size:28px;font-weight:900;font-stretch:85%;font-variant-numeric:tabular-nums}
+.hub{flex:1;overflow-y:auto;padding:14px 12px 20px;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px);display:flex;flex-direction:column;gap:12px}
+.hub>*{flex:none}
+.hub h2{font-size:22px;font-weight:900;font-stretch:84%;line-height:1.1}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:4px}
+.nav button{min-height:48px;border-radius:8px;font-weight:800;font-stretch:86%;font-size:16px}
+.nav [aria-current=page]{background:var(--chalk);color:var(--ink)}
+.box{background:var(--chalk);color:var(--ink);border-radius:10px;padding:12px;display:grid;gap:10px}
+.box p{font-size:15px}
+.team span.rec{font-size:15px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -12px;padding:2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 13px;border-radius:8px;background:var(--deep);font-weight:700;font-stretch:84%;font-size:15px}
+.chips [aria-pressed=true]{background:var(--chalk);color:var(--ink)}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.meters div{font-size:13px;font-weight:600;font-stretch:78%;line-height:1.15}
+.meters b{display:block;font-size:21px;font-weight:900;font-stretch:80%;font-variant-numeric:tabular-nums}
+.meters .bad b{color:#b3261e}
+.hub h3{display:flex;justify-content:space-between;font-size:16px;font-weight:800;font-stretch:84%;margin:6px 4px 5px}
+.list{display:grid;gap:5px}
+.cr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;border-radius:7px;padding:6px 8px 6px 6px;color:var(--ink);background:var(--chalk)}
+.cr .pw{align-self:stretch;min-height:44px;display:grid;place-content:center;text-align:center;border-radius:5px;font-size:23px;font-weight:900;font-stretch:80%;line-height:1;box-shadow:inset 0 0 0 2px var(--ink)}
+.cr .pw small{font-size:13px;font-weight:700;display:block;margin-top:2px}
+.pw.role{background:#fff}.pw.starter{background:var(--starter)}.pw.star{background:var(--star)}.pw.superstar{background:var(--superstar);color:var(--line)}
+.cr strong{display:block;font-weight:800;font-stretch:80%;font-size:16px;line-height:1.1}
+.cr p{font-size:14px;line-height:1.22;font-stretch:90%}
+.cr.out{background:#e3ead6}
+.sm{min-height:44px;min-width:76px;padding:4px 10px;border-radius:8px;font-weight:800;font-stretch:84%;font-size:15px;line-height:1.1;box-shadow:inset 0 0 0 2px var(--ink)}
+.sm.y{background:var(--line);box-shadow:0 2px 0 #c9a500}
+.sm:disabled{box-shadow:none;background:none;font-weight:600;color:#4b574e}
+.prog{height:10px;border-radius:5px;background:#cfd6c4;overflow:hidden}.prog i{display:block;height:100%;background:var(--turf)}
+.field-in{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;font:700 17px Archivo,system-ui,sans-serif;background:#fff;color:var(--ink)}
+.swatch{display:flex;gap:8px}.swatch button{flex:1;height:44px;border-radius:8px;color:#fff;font-weight:700;font-size:14px;font-stretch:84%}
+.swatch [aria-pressed=true]{outline:4px solid var(--line)}
+.pay p{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+.pay p.sum{font-weight:900;font-size:20px;border-top:2px solid var(--ink);padding-top:8px}
+details summary{font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media(max-height:700px){.p{height:38px}.c{height:104px}.c b{font-size:28px}.field{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -142,21 +185,69 @@ dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 <body>
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script src="cards.js"></script>
 <script src="engine.js"></script>
+<script src="profile.js"></script>
 <script>
 {
-const { LANES, LANE_NAME, TIERS, ABILITIES, TEAMS, REC_SLOTS } = HC;
+const { LANES, LANE_NAME, TIERS, ABILITIES, TEAMS, CARDS, REC_SLOTS } = HC;
 const $ = id => document.getElementById(id), app = $('app'), dlg = $('dlg');
-const KEY = 'hard-count-v1';
-const store = { get(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } },
-                set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} } };
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+/* Two saves on this device: the game being played, and the club (collection,
+   decks, coins). The club is also saved to the player's account where the page
+   offers a database, so it follows them between devices. */
+const KEY = 'hard-count-v1', CLUB_KEY = 'hard-count-club';
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const RESULT = { td: 'Touchdown', fg: 'Field goal', stop: 'Stopped', turnover: 'Turnover' };
 const ORD = ['', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter', 'Overtime'];
 const POS = { QB: 'Quarterback', RB: 'Running back', OL: 'Offensive line', REC: 'Receiver', DL: 'Defensive line', LB: 'Linebacker', DB: 'Defensive back' };
+const COLORS = { teal: 'Teal', navy: 'Navy', brown: 'Brown', black: 'Black' };
 const ORDER = ['QB', 'RB', 'OL', 'REC', 'DL', 'LB', 'DB'];
 
 /* S is plain JSON, so a game survives the phone dropping the tab. */
-let S = store.get() || { phase: 'home', sound: true };
+let S = read(KEY) || { sound: true };
+if (!S.phase || S.phase === 'home') S = { phase: 'hub', sound: S.sound !== false };
+let P = HP.load(read(CLUB_KEY));
+
+/* ── saving the club ── */
+const cloud = { ref: null, state: self.claude && self.claude.use ? 'loading' : 'device', ready: false, busy: false, timer: 0, locked: false };
+function saveClub() { P.rev++; write(CLUB_KEY, P); queueCloud(); }
+function queueCloud() { clearTimeout(cloud.timer); cloud.timer = setTimeout(pushCloud, 600); }
+async function pushCloud() {
+  if (!cloud.ready || cloud.locked || !P) return;
+  if (cloud.busy) return queueCloud();
+  cloud.busy = true;
+  const rev = P.rev;
+  try { await cloud.ref.set(JSON.parse(JSON.stringify(P))); cloud.sent = rev; setCloud('account'); }
+  catch (e) { setCloud('device'); }
+  cloud.busy = false;
+  if (cloud.state === 'account' && P.rev > rev) queueCloud();
+}
+function setCloud(st) { if (cloud.state === st) return; cloud.state = st; if (S.phase === 'hub' && !dlg.open && !typing()) render(); }
+const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT';
+/* The newer save wins. Nothing is written before the account has answered. */
+function onCloud(snap) {
+  if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+  const raw = snap.exists ? snap.data() : null, theirs = raw && HP.load(JSON.parse(JSON.stringify(raw)));
+  cloud.locked = !!raw && !theirs; // a save this version can't read: leave it alone
+  cloud.ready = true;
+  if (cloud.locked) return setCloud('device');
+  if (theirs && (!P || theirs.rev > P.rev)) { P = theirs; write(CLUB_KEY, P); if (S.phase === 'hub' && !dlg.open) render(); }
+  else if (P && (!theirs || P.rev > theirs.rev)) queueCloud();
+  setCloud('account');
+}
+async function connect() {
+  if (cloud.state !== 'loading') return;
+  setTimeout(() => { if (cloud.state === 'loading') setCloud('device'); }, 10000);
+  try {
+    const [db, user] = await Promise.all([self.claude.use('db'), self.claude.use('user')]), id = db && user && await user.id();
+    if (!id) return setCloud('device');
+    cloud.ref = db.doc('data/users/' + id + '/club');
+    cloud.ref.onSnapshot(onCloud, () => { cloud.ready = false; setCloud('device'); });
+  } catch (e) { setCloud('device'); }
+}
+
 const me = () => S.g.sides[0], bot = () => S.g.sides[1];
 const short = c => c.tier === 'walkon' ? 'Walk-on' : c.name.split(' ').slice(1).join(' ') || c.name;
 
@@ -178,10 +269,27 @@ const sfx = { tap: () => tone(330, .06), sign: () => { tone(440, .08); tone(660,
   stop: () => tone(196, .35, 1, 'sawtooth', .04), turnover: () => [262, 196, 147].forEach((f, i) => tone(f, .3, 1 + i * .13, 'sawtooth', .04)) };
 
 /* ── flow ── */
-function start(team) {
-  const other = team === 'anvils' ? 'comets' : 'anvils';
-  S = { phase: 'sign', sound: S.sound, team, g: HC.newGame(team, other), log: [], tab: 'me' };
+function start(rival) {
+  const deck = P.decks[P.deck].cards;
+  if (HP.problems(deck).length) { toHub('deck'); return; }
+  S = { phase: 'sign', sound: S.sound, rival, g: HC.newGame({ team: 'me', deck }, rival), log: [], tab: 'me' };
   beginSigning();
+}
+function toHub(tab) { S = { phase: 'hub', hub: tab || 'play', sound: S.sound, side: S.side, pos: S.pos, show: S.show }; }
+/* A game started before clubs existed has no rival set, so it earns nothing. */
+function endGame() {
+  S.phase = 'end';
+  if (P && S.rival && !S.reward) {
+    S.reward = HP.finishGame(P, { rival: S.rival, score: S.g.sides.map(s => s.score),
+      drives: S.log.flatMap(q => q.d.map((d, i) => ({ mine: i === 0, lane: d.lane, result: d.result }))) });
+    saveClub();
+  }
+}
+/* Name, short name and color for either sideline. */
+function clubOf(s) {
+  if (s.team !== 'me') return { ...TEAMS[s.team], cls: s.team };
+  const n = P ? P.club.name : 'Home team';
+  return { name: esc(n), city: esc(n), short: esc(n.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase()), cls: P && COLORS[P.club.color] ? P.club.color : 'teal' };
 }
 function beginSigning() {
   S.seenMe = HC.snapshot(me()); S.seenBot = HC.snapshot(bot());
@@ -213,7 +321,7 @@ function resolve() {
 }
 function nextStep() {
   if (S.step === 0) { S.step = 1; sfx[S.drives[1].result](); return; }
-  if (HC.isOver(S.g)) { S.phase = 'end'; return; }
+  if (HC.isOver(S.g)) { endGame(); return; }
   HC.nextQuarter(S.g); S.left = HC.QUARTER_DRAW; S.drawn = []; S.phase = 'draw'; S.tab = 'me';
 }
 
@@ -221,8 +329,8 @@ function nextStep() {
 /* While the first drive is on screen the second one is still a secret. */
 const shownScore = i => S.g.sides[i].score - (S.phase === 'drive' && S.step === 0 && i === 1 ? S.drives[1].points : 0);
 function scoreboard() {
-  const club = (i, cls) => { const s = S.g.sides[i], t = TEAMS[s.team];
-    return `<div class="club ${s.team} ${cls}"><span>${t.city}<small>${i ? 'Bot' : 'You'}</small></span><b>${shownScore(i)}</b></div>`; };
+  const club = (i, cls) => { const t = clubOf(S.g.sides[i]);
+    return `<div class="club ${t.cls} ${cls}"><span>${t.city}<small>${i ? 'Bot' : 'You'}</small></span><b>${shownScore(i)}</b></div>`; };
   return `<header class="score">${club(0, '')}<button class="qtr" id="menu" data-act="menu" aria-label="${ORD[S.g.quarter]}. Open menu"><b>${S.g.quarter > 4 ? 'OT' : 'Q' + S.g.quarter}</b><span aria-hidden="true">Menu</span></button>${club(1, 'r')}</header>`;
 }
 function tile(s, slot, own, cls = '') {
@@ -255,10 +363,6 @@ function info() {
 }
 
 const views = {
-  home: () => `<div class="home"><h1><span>Hard</span><span>Count</span></h1>
-    <p>Build a football team you can afford, then outguess the other sideline.</p>
-    <div class="pick"><h2>Choose your team</h2>${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="team-${k}" data-act="team" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span></button>`).join('')}</div>
-    <h2>How a quarter works</h2><ol><li>Get $6M. Sign players to replace your walk-ons.</li><li>Both lineups are shown.</li><li>Secretly pick one matchup to attack and one to defend. The one you defend gets +6.</li><li>Win your matchup to score: by 1 for a field goal, by 7 for a touchdown.</li></ol></div>`,
   draw: () => scoreboard() + `<div class="field"><div class="bar"><h2>${tabTitle()}</h2>${tabs([['me', 'Yours'], ['bot', 'Theirs']])}</div>${board(S.tab === 'bot' ? bot() : me(), S.tab !== 'bot')}</div>
     <div class="panel"><p><strong>Draw ${S.left} ${S.left === 1 ? 'card' : 'cards'}.</strong> Pick a deck for each one.</p><div class="decks">${[['off', 'Offense', 'QB, RB, OL, WR, TE'], ['def', 'Defense', 'DL, LB, DB']].map(([k, n, p]) => { const d = me()[k + 'Deck']; return `<button class="deck" id="deck-${k}" data-act="draw" data-k="${k}" ${d.length ? '' : 'disabled'}>${n}<small>${p}</small><small>${d.length} left</small></button>`; }).join('')}</div><div class="hand" id="hand">${handCards()}</div></div>`,
   sign: () => scoreboard() + `<div class="field"><div class="bar"><h2>${tabTitle()}</h2>${tabs([['me', 'Yours'], ['bot', 'Theirs']])}</div>${board(S.tab === 'bot' ? S.seenBot : me(), S.tab !== 'bot')}</div>
@@ -287,38 +391,102 @@ const views = {
     const i = S.step, r = S.drives[i], mine = i === 0, pct = Math.max(5, Math.min(90, 38 + r.margin * 6));
     const list = l => l.map(([n, v, x]) => `<p class="${x ? 'x' : ''}"><span>${n}</span><span>${x && v > 0 ? '+' : ''}${v}</span></p>`).join('');
     const guess = r.key === r.lane ? (mine ? 'They saw it coming.' : 'You read it.') : `${mine ? 'They' : 'You'} defended the ${LANE_NAME[r.key].toLowerCase()}.`;
-    const note = r.note === 'nofly' ? 'No-fly zone turned a touchdown into a field goal.' : r.note === 'hawk' ? 'Ball hawk made this a turnover.' : '';
+    const note = r.note === 'nofly' ? 'No-fly zone turned a touchdown into a field goal.' : r.note === 'hawk' ? 'Ball hawk made this a turnover.' : r.note === 'goalwall' ? 'Goal-line wall turned a touchdown into a field goal.' : r.note === 'pick' ? 'Interceptor made this a turnover.' : '';
     const by = r.margin > 0 ? `Won by ${r.margin}` : r.margin < 0 ? `Lost by ${-r.margin}` : 'A tie goes to the defense';
     const last = !mine && HC.isOver(S.g);
     return scoreboard() + `<div class="field"><div class="drive"><h2>${mine ? 'Your' : 'Their'} ball: ${LANE_NAME[r.lane].toLowerCase()}. ${guess}</h2>${!mine && S.botSwitched ? '<p>They called an audible and switched to this at the line.</p>' : ''}
-      <div class="strip" role="img" aria-label="${by}"><div class="ez ${S.g.sides[i].team === 'anvils' ? 'comets' : 'anvils'}"><span>${TEAMS[S.g.sides[1 - i].team].short}</span></div><div class="mk" style="left:38%"><em>Even</em></div><div class="mk td" style="left:80%"></div>
+      <div class="strip" role="img" aria-label="${by}"><div class="ez ${clubOf(S.g.sides[1 - i]).cls}"><span>${clubOf(S.g.sides[1 - i]).short}</span></div><div class="mk" style="left:38%"><em>Even</em></div><div class="mk td" style="left:80%"></div>
       <svg class="ball" key="${i}" style="left:${pct}%" viewBox="0 0 38 24" aria-hidden="true"><path d="M1 12Q19-10 37 12 19 34 1 12Z" fill="#8a4a20" stroke="#fbfaf2" stroke-width="2"/><path d="M12 12h14M15 9v6M19 9v6M23 9v6" stroke="#fbfaf2" stroke-width="2"/></svg></div>
       <div aria-live="polite"><div class="res">${RESULT[r.result]}${r.points ? ' +' + r.points : ''}</div><p>${by}. ${note}${r.result === 'turnover' && S.g.quarter < 4 ? ` ${mine ? 'They get' : 'You get'} +3 on the next drive.` : ''}</p></div>
       <div class="why"><div><h3>Offense<b>${r.offTotal}</b></h3>${list(r.off)}</div><div><h3>Defense<b>${r.defTotal}</b></h3>${list(r.def)}</div></div></div></div>
       <div class="panel"><button class="go full" id="next" data-act="next">${mine ? 'Next: their ball' : last ? 'Final score' : S.g.quarter === 4 ? 'Go to overtime' : 'Start the ' + ORD[S.g.quarter + 1]}</button></div>`;
   },
   end: () => {
-    const [a, b] = S.g.sides.map(s => s.score);
+    const [a, b] = S.g.sides.map(s => s.score), [us, them] = S.g.sides.map(clubOf), w = S.reward;
     const cell = d => `<td>${LANE_NAME[d.lane]}<br>${RESULT[d.result]}${d.points ? ' +' + d.points : ''}</td>`;
-    return scoreboard() + `<div class="home" style="padding-top:22px"><h1 style="font-size:64px;line-height:.9">${a > b ? 'You win' : a < b ? 'You lose' : 'Tie game'}</h1><p>${TEAMS[me().team].name} ${a}, ${TEAMS[bot().team].name} ${b}</p>
-      <table class="log"><thead><tr><th>Quarter</th><th>Your ball</th><th>Their ball</th></tr></thead><tbody>${S.log.map(x => `<tr><td>${x.q > 4 ? 'OT' : x.q}</td>${cell(x.d[0])}${cell(x.d[1])}</tr>`).join('')}</tbody></table>
-      <div class="pick"><button class="go" id="again" data-act="again">Play again</button><button class="team ${bot().team}" id="swap" data-act="team" data-k="${bot().team}"><strong style="font-size:19px">Play as the ${TEAMS[bot().team].name}</strong></button></div></div>`;
+    const won = w ? w.goals.map(id => HP.GOALS.find(g => g.id === id)) : [];
+    return scoreboard() + `<div class="hub"><h1 style="margin:0;font-size:60px;font-weight:900;font-stretch:72%;line-height:.95">${a > b ? 'You win' : a < b ? 'You lose' : 'Tie game'}</h1><p>${us.name} ${a}, ${them.name} ${b}</p>
+      ${w ? `<div class="box pay">${w.lines.map(([t, n]) => `<p><span>${t}</span><span>+${n}</span></p>`).join('')}<p class="sum"><span>Coins earned</span><span>+${w.coins}</span></p></div>` : ''}
+      ${won.length ? `<div><h2>New ${won.length > 1 ? 'players' : 'player'}</h2><div class="list" style="margin-top:8px">${won.map(g => cardRow(CARDS[g.card], g.text, '')).join('')}</div></div>` : ''}
+      ${P && S.rival ? '<button class="go" id="again" data-act="again">Play them again</button>' : ''}<button class="go" id="club" data-act="club" style="${P && S.rival ? 'background:var(--chalk);box-shadow:none' : ''}">Back to your club</button>
+      <table class="log"><thead><tr><th>Quarter</th><th>Your ball</th><th>Their ball</th></tr></thead><tbody>${S.log.map(x => `<tr><td>${x.q > 4 ? 'OT' : x.q}</td>${cell(x.d[0])}${cell(x.d[1])}</tr>`).join('')}</tbody></table></div>`;
+  },
+  hub: () => P ? hub() : cloud.state === 'loading' ? '<div class="home"><h1><span>Hard</span><span>Count</span></h1><p role="status">Looking for your saved club.</p></div>' : setup(),
+};
+
+/* ── club screens ── */
+const HOW = `<ol><li>You get $6M each quarter. Sign players to replace your walk-ons.</li><li>Both lineups are shown.</li><li>Secretly pick one matchup to attack and one to defend. The one you defend gets +6.</li><li>Win your matchup to score: by 1 for a field goal, by 7 for a touchdown.</li></ol>`;
+function cardRow(c, extra, action, cls = '') {
+  return `<div class="cr ${cls}"><div class="pw ${c.tier}">${c.power}<small>$${c.cost}M</small></div><div><strong>${c.name}</strong><p>${extra ? `<b>${extra}</b><br>` : ''}${c.label}. ${c.ability ? `${ABILITIES[c.ability].name}: ${ABILITIES[c.ability].text}` : `${TIERS[c.tier].name}, no ability.`}</p></div>${action}</div>`;
+}
+function setup() {
+  const f = S.form || (S.form = { name: 'Home team', color: 'teal' });
+  return `<div class="home"><h1><span>Hard</span><span>Count</span></h1><p>Collect players, build a deck, then outguess the other sideline.</p>
+    <div class="box"><label for="club-name"><strong>Name your club</strong></label><input class="field-in" id="club-name" maxlength="18" autocomplete="off" value="${esc(f.name)}">
+      <strong id="col-l">Color</strong><div class="swatch" role="group" aria-labelledby="col-l">${Object.entries(COLORS).map(([k, n]) => `<button class="${k}" id="col-${k}" data-act="color" data-k="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div></div>
+    <div class="pick"><h2>Pick your first 30 players</h2>${['anvils', 'comets'].map(k => `<button class="team ${k}" id="team-${k}" data-act="found" data-k="${k}"><strong>${TEAMS[k].style}</strong><span>${TEAMS[k].blurb}</span></button>`).join('')}<p>You can collect the other 30 later.</p></div>
+    <div><h2>How a quarter works</h2><br>${HOW}</div></div>`;
+}
+const POS_ORDER = [['QB', 'Quarterbacks'], ['RB', 'Running backs'], ['OL', 'Offensive line'], ['REC', 'Receivers'], ['DL', 'Defensive line'], ['LB', 'Linebackers'], ['DB', 'Defensive backs']];
+const byPower = (a, b) => b.power - a.power || !!b.ability - !!a.ability || a.name.localeCompare(b.name);
+const hubTabs = {
+  play() {
+    const d = P.decks[P.deck], bad = HP.problems(d.cards), st = P.stats;
+    return `<div class="box"><div class="row"><div><strong>${esc(d.name)}</strong><p>${bad.length ? esc(bad.join('. ')) + '.' : 'Ready to play.'}</p></div><button class="sm ${bad.length ? 'y' : ''}" id="go-deck" data-act="hub" data-k="deck">${bad.length ? 'Fix deck' : 'Edit deck'}</button></div></div>
+      <h2>Pick a rival</h2><div class="pick">${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="rival-${k}" data-act="play" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span><span class="rec">${st.beaten[k] ? `Beaten ${st.beaten[k]} ${st.beaten[k] === 1 ? 'time' : 'times'}` : `First win pays ${HP.PAY.firstWin} extra coins`}</span></button>`).join('')}</div>
+      <p>A win pays ${HP.PAY.win} coins, a tie ${HP.PAY.tie}, a loss ${HP.PAY.loss}. Record: ${st.wins} ${st.wins === 1 ? 'win' : 'wins'} in ${st.games} ${st.games === 1 ? 'game' : 'games'}.</p>
+      <details><summary>How a quarter works</summary>${HOW}</details>
+      <p role="status">${{ account: 'Your club is saved to your account.', loading: 'Connecting to your saved club.', device: 'Your club is saved on this device only.' }[cloud.state]}</p>`;
+  },
+  deck() {
+    const d = P.decks[P.deck], t = HP.tally(d.cards), bad = HP.problems(d.cards), side = S.side || 'off';
+    const m = (n, have, max, exact) => `<div class="${have > max || (exact && have !== max) ? 'bad' : ''}"><b>${have}/${max}</b>${n}</div>`;
+    const groups = POS_ORDER.filter(([p]) => ('QB RB OL REC'.includes(p)) === (side === 'off'));
+    return `<div class="chips" role="group" aria-label="Decks">${P.decks.map((x, i) => `<button id="dk-${i}" data-act="useDeck" data-i="${i}" aria-pressed="${i === P.deck}">${esc(x.name)}</button>`).join('')}${P.decks.length < HP.MAX_DECKS ? '<button id="dk-new" data-act="newDeck">New deck</button>' : ''}</div>
+      <div class="box"><div class="meters">${m('Offense', t.off, 15, 1)}${m('Defense', t.def, 15, 1)}${m('Superstars', t.superstar, 2)}${m('Stars', t.star, 5)}</div>
+        <p role="status">${bad.length ? esc(bad.join('. ')) + '.' : 'Ready to play.'}</p>
+        <div class="row"><button class="sm" id="deck-opt" data-act="deckMenu">Deck options</button>${t.off < 15 || t.def < 15 ? '<button class="sm y" id="fill" data-act="fill">Fill open spots</button>' : ''}</div></div>
+      <div class="chips"><button id="side-off" data-act="side" data-k="off" aria-pressed="${side === 'off'}">Offense</button><button id="side-def" data-act="side" data-k="def" aria-pressed="${side === 'def'}">Defense</button></div>
+      ${groups.map(([p, n]) => `<section><h3><span>${n}</span><span>${t.pos[p]} in deck</span></h3><div class="list">${P.owned.map(id => CARDS[id]).filter(c => c.pos === p).sort(byPower).map(c => { const on = d.cards.includes(c.id);
+        return cardRow(c, '', `<button class="sm ${on ? '' : 'y'}" id="d-${c.id}" data-act="toggle" data-id="${c.id}" aria-label="${on ? 'Remove' : 'Add'} ${c.name}">${on ? 'Remove' : 'Add'}</button>`, on ? '' : 'out'); }).join('')}</div></section>`).join('')}`;
+  },
+  players() {
+    const show = S.show || 'get', pos = S.pos || 'all';
+    const list = Object.values(CARDS).filter(c => P.owned.includes(c.id) === (show === 'own'));
+    const groups = POS_ORDER.filter(([p]) => pos === 'all' || p === pos).map(([p, n]) => [n, list.filter(c => c.pos === p).sort(byPower)]).filter(g => g[1].length);
+    const act = c => { if (show === 'own') return ''; const g = HP.goalFor(c.id), pr = HP.price(c.id);
+      return g ? `<button class="sm" id="b-${c.id}" data-act="hub" data-k="goals">See goal</button>` : `<button class="sm y" id="b-${c.id}" data-act="ask" data-id="${c.id}" ${P.coins < pr ? 'disabled' : ''} aria-label="${c.name}, ${pr} coins">${pr} coins</button>`; };
+    return `<div class="chips"><button id="show-get" data-act="show" data-k="get" aria-pressed="${show === 'get'}">To collect (${100 - P.owned.length})</button><button id="show-own" data-act="show" data-k="own" aria-pressed="${show === 'own'}">Yours (${P.owned.length})</button></div>
+      <div class="chips" role="group" aria-label="Position">${[['all', 'All'], ...POS_ORDER.map(([p]) => [p, HP.POS_NAME[p]])].map(([k, n]) => `<button id="pos-${k}" data-act="pos" data-k="${k}" aria-pressed="${pos === k}">${n}</button>`).join('')}</div>
+      ${groups.length ? groups.map(([n, l]) => `<section><h3><span>${n}</span><span>${l.length}</span></h3><div class="list">${l.map(c => cardRow(c, '', act(c))).join('')}</div></section>`).join('') : '<p>You own every player at this position.</p>'}`;
+  },
+  goals() {
+    return `<p>Finish a goal and its player joins your club. These eight can’t be bought.</p><div class="list" style="gap:10px">${HP.GOALS.map(g => { const n = Math.min(g.need, g.get(P.stats)), done = P.goals.includes(g.id);
+      return `<div class="box"><div class="row"><strong>${g.text}</strong><span>${done ? 'Done' : `${n} of ${g.need}`}</span></div><div class="prog"><i style="width:${done ? 100 : n / g.need * 100}%"></i></div>${cardRow(CARDS[g.card], '', '')}</div>`; }).join('')}</div>`;
   },
 };
+function hub() {
+  const k = S.hub || 'play', t = HP.tally(P.decks[P.deck].cards);
+  return `<header class="club-top ${COLORS[P.club.color] ? P.club.color : 'teal'}"><div><h1>${esc(P.club.name)}</h1><p>${k === 'deck' ? `Offense ${t.off}/15, defense ${t.def}/15` : `${P.owned.length} of 100 players`}</p></div><div class="coins"><b>${P.coins}</b>coins</div></header>
+    <div class="hub" id="hub-body">${hubTabs[k]()}</div>
+    <nav class="nav" aria-label="Club">${[['play', 'Play'], ['deck', 'Deck'], ['players', 'Players'], ['goals', 'Goals']].map(([id, n]) => `<button id="nav-${id}" data-act="hub" data-k="${id}" ${k === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
+}
 const tabTitle = () => S.tab === 'bot' ? (S.phase === 'calls' ? 'Their lineup' : 'Their last lineup') : 'Your lineup';
 
 let lastPhase = null;
 function render() {
-  const h = $('hand'), x = h ? h.scrollLeft : 0, f = document.querySelector('.field'), y = f && lastPhase === S.phase ? f.scrollTop : 0, focus = document.activeElement && document.activeElement.id;
+  const h = $('hand'), x = h ? h.scrollLeft : 0, where = S.phase + (S.phase === 'hub' ? S.hub || 'play' : ''), f = document.querySelector('.field,.hub,.home'), y = f && lastPhase === where ? f.scrollTop : 0, chips = [...document.querySelectorAll('.chips')].map(e => e.scrollLeft), focus = document.activeElement && document.activeElement.id;
   app.innerHTML = views[S.phase]();
   if ($('hand')) $('hand').scrollLeft = x;
-  const nf = document.querySelector('.field'); if (nf) nf.scrollTop = y;
+  const nf = document.querySelector('.field,.hub,.home'); if (nf) nf.scrollTop = y;
+  if (lastPhase === where) document.querySelectorAll('.chips').forEach((e, i) => { e.scrollLeft = chips[i] || 0; });
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
-  lastPhase = S.phase; store.set(S);
+  lastPhase = where; write(KEY, S);
 }
 
 /* ── dialogs ── */
 function openDialog(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+const note = (title, text, btn = '') => openDialog(`<h2 id="dlg-t">${title}</h2><p>${text}</p><div class="btns">${btn}<button class="alt" data-act="close">Close</button></div>`);
 function playerDialog(slot, own) {
   const s = own ? me() : S.phase === 'sign' ? S.seenBot : bot(), c = s.slots[slot];
   const movable = own && S.phase === 'sign' && REC_SLOTS.includes(slot), to = s.routes[slot] === 'short' ? 'deep' : 'short';
@@ -329,12 +497,31 @@ function playerDialog(slot, own) {
 function menu() {
   openDialog(`<h2 id="dlg-t">Rules</h2><ul><li><strong>Run:</strong> RB + OL against 2 DL.</li><li><strong>Short pass:</strong> QB + short receivers against 2 LB.</li><li><strong>Deep pass:</strong> QB + deep receivers against 2 DB.</li>
     <li>Defending the right matchup adds +6.</li><li>Win by 7 or more: touchdown, 7 points. Win by 1 to 6: field goal, 3 points. A tie is a stop.</li><li>Lose by 8 or more: turnover. The other team gets +3 next quarter.</li><li>Signed players stay all game. Unspent money carries over.</li><li>Tied after 4 quarters: one overtime quarter.</li></ul>
-    <div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button class="alt" data-act="quit">Quit this game</button></div>`);
+    <div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button class="alt" data-act="quit">Quit this game (no coins)</button></div>`);
 }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 const acts = {
-  team: d => { sfx.sign(); start(d.k); }, again: () => { sfx.sign(); start(S.team); },
+  play: d => { sfx.sign(); start(d.k); }, again: () => { sfx.sign(); start(S.rival); }, club: () => toHub('play'),
+  color: d => { S.form.color = d.k; },
+  found: d => { P = HP.newProfile(d.k, { name: S.form.name.trim() || 'Home team', color: S.form.color }); saveClub(); toHub('play'); sfx.sign(); },
+  hub: d => { dlg.close(); S.hub = d.k; }, side: d => { S.side = d.k; }, pos: d => { S.pos = d.k; }, show: d => { S.show = d.k; },
+  useDeck: d => { P.deck = +d.i; saveClub(); },
+  newDeck: () => { P.decks.push({ name: 'Deck ' + (P.decks.length + 1), cards: [] }); P.deck = P.decks.length - 1; saveClub(); },
+  toggle: d => { const c = P.decks[P.deck].cards, i = c.indexOf(d.id);
+    if (i >= 0) c.splice(i, 1); else { const why = HP.blocked(c, d.id); if (why) { note('That card won’t fit', why); return false; } c.push(d.id); }
+    sfx.tap(); saveClub(); },
+  fill: () => { const k = P.decks[P.deck]; k.cards = HP.autofill(k.cards, P.owned); sfx.sign(); saveClub(); },
+  deckMenu: () => { const d = P.decks[P.deck];
+    openDialog(`<h2 id="dlg-t">Deck options</h2><p><label for="deck-name">Deck name</label><input class="field-in" id="deck-name" maxlength="24" autocomplete="off" value="${esc(d.name)}"></p><div class="btns"><button class="go" data-act="rename">Save name</button><button class="alt" data-act="emptyDeck">Remove all cards</button>${P.decks.length > 1 ? '<button class="alt" data-act="dropDeck">Delete this deck</button>' : ''}<button class="alt" data-act="close">Close</button></div>`); return false; },
+  rename: () => { const v = $('deck-name').value.trim(); if (v) P.decks[P.deck].name = v; dlg.close(); saveClub(); },
+  emptyDeck: () => { P.decks[P.deck].cards = []; dlg.close(); saveClub(); },
+  dropDeck: () => { P.decks.splice(P.deck, 1); P.deck = 0; dlg.close(); saveClub(); },
+  ask: d => { const c = CARDS[d.id], pr = HP.price(c.id);
+    openDialog(`<h2 id="dlg-t">Add ${c.name}?</h2><p>${POS[c.pos]}, power ${c.power}, costs ${money(c.cost)} to sign in a game.<br>${describe(c)}</p><p>You have ${P.coins} coins and will have ${P.coins - pr} left. The card is yours for good.</p><div class="btns"><button class="go" data-act="buy" data-id="${c.id}">Pay ${pr} coins</button><button class="alt" data-act="close">Cancel</button></div>`); return false; },
+  buy: d => { if (!HP.buy(P, d.id)) return false; saveClub(); sfx.sign();
+    note(CARDS[d.id].name + ' is yours', 'Add them from the Deck screen whenever you like.', `<button class="go" data-act="toDeck" data-id="${d.id}">Go to your deck</button>`); },
+  toDeck: d => { S.side = HC.isOff(CARDS[d.id]) ? 'off' : 'def'; S.hub = 'deck'; dlg.close(); },
   tab: d => { S.tab = d.k; }, draw: d => { sfx.tap(); drawOne(d.k); },
   pick: d => { S.sel = S.sel === d.id ? null : d.id; S.tab = 'me'; },
   sign: () => { const c = me().hand.find(x => x.id === S.sel), r = c && HC.sign(me(), c); if (r) { S.undo.push(r); S.sel = null; S.tab = 'me'; sfx.sign(); } },
@@ -346,8 +533,8 @@ const acts = {
   next: () => nextStep(),
   player: d => { playerDialog(d.slot, !!d.own); return false; }, menu: () => { menu(); return false; },
   move: d => { HC.moveReceiver(me(), d.slot); dlg.close(); sfx.tap(); },
-  sound: () => { S.sound = !S.sound; store.set(S); menu(); sfx.tap(); return false; },
-  quit: () => { dlg.close(); S = { phase: 'home', sound: S.sound }; }, close: () => { dlg.close(); return false; },
+  sound: () => { S.sound = !S.sound; write(KEY, S); menu(); sfx.tap(); return false; },
+  quit: () => { dlg.close(); toHub('play'); }, close: () => { dlg.close(); return false; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -358,7 +545,9 @@ document.addEventListener('click', e => {
 const pick = acts.pick;
 acts.pick = d => { if (S.phase !== 'draw') return pick(d); const c = me().hand.find(x => x.id === d.id);
   openDialog(`<h2 id="dlg-t">${c.name}</h2><p>${POS[c.pos]}, power ${c.power}, ${money(c.cost)}.<br>${describe(c)}</p><div class="btns"><button class="alt" data-act="close">Close</button></div>`); return false; };
-try { render(); } catch (e) { S = { phase: 'home', sound: true }; render(); }
+document.addEventListener('input', e => { if (e.target.id === 'club-name') { S.form.name = e.target.value; write(KEY, S); } });
+try { render(); } catch (e) { S = { phase: 'hub', sound: true }; render(); }
+connect();
 }
 </script>
 </body>

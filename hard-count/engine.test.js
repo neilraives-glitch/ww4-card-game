@@ -1,19 +1,20 @@
 /* node --test hard-count/ */
 const test = require('node:test'), assert = require('node:assert');
-const HC = require('./engine.js');
+const HC = require('./engine.js'), HP = require('./profile.js');
 const card = (pos, power, ability = null, tier = 'starter') => ({ id: pos + power, name: pos, pos, power, ability, tier, cost: 2 });
 function sides() { const g = HC.newGame('anvils', 'comets', () => .4); return [g, ...g.sides]; }
 
-test('decks: 15 + 15, unique names, 2 superstars and 5 stars at most', () => {
-  const names = [];
-  for (const t of Object.keys(HC.TEAMS)) {
-    const d = HC.buildDeck(t), all = d.off.concat(d.def);
-    assert.equal(d.off.length, 15); assert.equal(d.def.length, 15);
-    assert.equal(all.filter(c => c.tier === 'superstar').length, 2);
-    assert.equal(all.filter(c => c.tier === 'star').length, 5);
-    all.forEach(c => { assert.equal(!!c.ability, c.cost >= 4); if (c.ability) assert.ok(HC.ABILITIES[c.ability]); names.push(c.name); });
+test('catalogue: 100 unique cards, every ability real and used once', () => {
+  const all = Object.values(HC.CARDS), used = all.map(c => c.ability).filter(Boolean);
+  assert.equal(all.length, 100);
+  assert.deepEqual([...used].sort(), Object.keys(HC.ABILITIES).sort());
+  all.filter(c => c.cost >= 4).forEach(c => assert.ok(c.ability));
+});
+test('all four rival decks are legal', () => {
+  for (const [k, t] of Object.entries(HC.TEAMS)) {
+    assert.equal(new Set(t.deck).size, 30, k); t.deck.forEach(id => assert.ok(HC.CARDS[id], id));
+    assert.deepEqual(HP.problems(t.deck), [], k);
   }
-  assert.equal(new Set(names).size, 60);
 });
 test('opening: 4 cards from each deck, $6M, 12 walk-ons', () => {
   const [, a] = sides();
@@ -59,6 +60,30 @@ test('abilities change the numbers as their text says', () => {
   assert.equal(delta('DL0', 'stuff', b, mg('run', 'run')), -3);
   assert.equal(delta('LB0', 'roam', b, mg('deep')), -3);
   assert.equal(delta('LB0', 'roam', b, mg('short')), 0);
+  // collectible cards
+  for (const [slot, ab, lane, key, q, n] of [
+    ['QB', 'general', 'run', 'deep', 1, 2], ['QB', 'general', 'run', 'run', 1, 0], ['QB', 'gunsling', 'deep', null, 1, 5], ['QB', 'gunsling', 'short', null, 1, -2],
+    ['QB', 'manager', 'deep', null, 2, 2], ['QB', 'manager', 'deep', null, 3, 0], ['QB', 'relief', 'short', null, 4, 4], ['QB', 'relief', 'short', null, 3, 0],
+    ['RB', 'homerun', 'run', 'deep', 1, 4], ['RB', 'homerun', 'run', 'run', 1, 0], ['RB', 'thirddown', 'short', null, 1, 2], ['RB', 'changeup', 'run', null, 1, 2],
+    ['RB', 'goalline', 'run', 'run', 1, 3], ['OL', 'wall', 'deep', 'deep', 1, 3], ['OL', 'wall', 'deep', 'run', 1, 0], ['OL', 'pull', 'run', null, 1, 1],
+    ['OL', 'cadence', 'short', 'short', 1, 2], ['OL', 'opening', 'run', null, 2, 2], ['OL', 'opening', 'run', null, 3, 0],
+    ['R0', 'unguard', 'short', 'short', 1, 4], ['R0', 'unguard', 'deep', 'deep', 1, 0], ['R0', 'decoy', 'deep', null, 1, 4], ['R0', 'decoy', 'short', null, 1, 0], ['R0', 'decoy', 'run', null, 1, 0],
+    ['R0', 'lead', 'run', null, 1, 4], ['R0', 'slant', 'short', null, 1, 2], ['R2', 'goroute', 'deep', null, 1, 2], ['R2', 'seal', 'run', null, 1, 2],
+    ['R0', 'returner', 'short', null, 1, 3], ['R0', 'returner', 'short', null, 2, 0], ['R0', 'chip', 'deep', null, 1, 1],
+  ]) assert.equal(delta(slot, ab, a, mg(lane, key, q)), n, ab);
+  for (const [slot, ab, lane, key, q, n] of [
+    ['DL0', 'bullrush', 'deep', null, 1, 4], ['DL0', 'edge', 'deep', 'deep', 1, 3], ['DL0', 'edge', 'deep', 'run', 1, 0], ['DL0', 'gap', 'run', 'deep', 1, 3], ['DL0', 'gap', 'run', 'run', 1, 0],
+    ['DL0', 'batted', 'short', null, 1, 2], ['DL0', 'rotation', 'run', null, 4, 2], ['LB0', 'signal', 'run', 'run', 1, 3], ['LB0', 'disguise', 'run', 'deep', 1, 3], ['LB0', 'disguise', 'run', 'run', 1, 0],
+    ['LB0', 'thump', 'run', null, 1, 2], ['LB0', 'hook', 'deep', null, 1, 2], ['LB0', 'tackler', 'run', null, 3, 2], ['LB0', 'tackler', 'run', null, 2, 0], ['LB0', 'film', 'run', null, 1, 0],
+    ['LB0', 'comeback', 'run', null, 1, 0], ['DB0', 'robber', 'short', null, 1, 4], ['DB0', 'slot', 'short', null, 1, 2], ['DB0', 'help', 'deep', 'run', 1, 3], ['DB0', 'help', 'deep', 'deep', 1, 0],
+    ['DB0', 'support', 'run', null, 1, 2], ['DB0', 'nickel', 'deep', null, 1, 1], ['DB0', 'dime', 'deep', null, 4, 3],
+  ]) assert.equal(delta(slot, ab, b, mg(lane, key, q)), -n || 0, ab);
+  a.score = 3; assert.equal(delta('LB0', 'comeback', b, mg('run')), -3); a.score = 0;
+  a.attacks = ['deep']; assert.equal(delta('LB0', 'film', b, mg('deep')), -3); assert.equal(delta('LB0', 'film', b, mg('run')), 0); a.attacks = [];
+  a.slots.RB = card('RB', 20); assert.equal(m('run').result, 'td');
+  b.slots.DL0 = card('DL', 1, 'goalwall'); assert.equal(m('run').result, 'fg'); a.slots.RB = card('RB', 1);
+  b.slots.DB0 = card('DB', 4); assert.equal(m('deep').result, 'stop');
+  b.slots.DB0 = card('DB', 4, 'pick'); assert.equal(m('deep').result, 'turnover'); b.slots.DB0 = card('DB', 1); b.slots.DL0 = card('DL', 1);
   a.slots.R2 = card('REC', 7); assert.equal(delta('DB0', 'shutdown', b, mg('deep')), -3);
   a.attacks = ['run', 'run'];
   assert.equal(delta('OL', 'wear', a, mg('run')), 2);
