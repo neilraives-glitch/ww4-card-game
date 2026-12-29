@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hard Count</title>
-<meta name="claude:search" content="Hard Count, a football card collecting and deck building game for one player against four bot rivals. Collect 100 players with coins and goals, build a 30-card deck, then spend payroll and secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
+<meta name="claude:search" content="Hard Count, a football card collecting and deck building game for one player against seven bot rivals. Collect 103 players with coins and goals, build a 30-card deck, play a seven-game season with standings, a playoff bracket and a championship. In each game you spend payroll and secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
 <meta name="theme-color" content="#0b3a22">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:light;
   --turf:#1d7a43;--turf2:#1a713d;--deep:#0b3a22;--chalk:#fbfaf2;--ink:#14231a;--line:#ffd91c;
-  --anvils:#cf3f22;--comets:#4a3bc4;--foghorns:#1f5f8b;--mirage:#a8206a;
+  --anvils:#cf3f22;--comets:#4a3bc4;--foghorns:#1f5f8b;--mirage:#a8206a;--sawyers:#8a5a00;--riptide:#4d5b66;--furies:#7d1f2f;
   --teal:#0d7377;--navy:#1f2f73;--brown:#7a4a1d;--black:#33383a;
   --role:#fbfaf2;--starter:#a9d6f7;--star:#ff9fc2;--superstar:#14231a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -31,7 +31,7 @@ h1,h2,h3,p{margin:0}
 .club span{font-weight:700;font-stretch:78%;font-size:16px;line-height:1.1}
 .club small{display:block;font-size:13px;font-weight:500}
 .r span{text-align:right}
-.anvils{background:var(--anvils)}.comets{background:var(--comets)}.foghorns{background:var(--foghorns)}.mirage{background:var(--mirage)}
+.anvils{background:var(--anvils)}.comets{background:var(--comets)}.foghorns{background:var(--foghorns)}.mirage{background:var(--mirage)}.sawyers{background:var(--sawyers)}.riptide{background:var(--riptide)}.furies{background:var(--furies)}
 .teal{background:var(--teal)}.navy{background:var(--navy)}.brown{background:var(--brown)}.black{background:var(--black)}
 .qtr{display:grid;place-content:center;text-align:center;padding:0 12px;font-weight:600;font-stretch:84%;font-size:14px;line-height:1.15}
 .qtr b{font-size:20px;font-weight:900}
@@ -145,8 +145,8 @@ dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .hub{flex:1;overflow-y:auto;padding:14px 12px 20px;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px);display:flex;flex-direction:column;gap:12px}
 .hub>*{flex:none}
 .hub h2{font-size:22px;font-weight:900;font-stretch:84%;line-height:1.1}
-.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:4px}
-.nav button{min-height:48px;border-radius:8px;font-weight:800;font-stretch:86%;font-size:16px}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:4px}
+.nav button{min-height:48px;border-radius:8px;font-weight:800;font-stretch:76%;font-size:16px}
 .nav [aria-current=page]{background:var(--chalk);color:var(--ink)}
 .box{background:var(--chalk);color:var(--ink);border-radius:10px;padding:12px;display:grid;gap:10px}
 .box p{font-size:15px}
@@ -177,6 +177,32 @@ dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .swatch [aria-pressed=true]{outline:4px solid var(--line)}
 .pay p{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
 .pay p.sum{font-weight:900;font-size:20px;border-top:2px solid var(--ink);padding-top:8px}
+/* season */
+.next{border-radius:10px;padding:14px;display:grid;gap:10px;box-shadow:0 4px 0 #0004}
+.next strong{display:block;font-size:27px;font-weight:900;font-stretch:84%;line-height:1.05}
+.next p{font-size:15px}
+.tbl{width:100%;border-collapse:collapse;background:var(--deep);border-radius:9px;overflow:hidden;font-size:16px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 6px;text-align:right;font-weight:600;font-stretch:84%}
+.tbl th{font-size:14px}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl td:first-child,.tbl th:first-child{padding-left:10px;width:30px;text-align:left}.tbl td:last-child,.tbl th:last-child{padding-right:12px}
+.tbl .me{background:var(--chalk);color:var(--ink)}.tbl .me td{font-weight:800}
+.tbl .cut td{border-bottom:4px solid var(--line)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px var(--chalk)}
+.games{display:grid;gap:4px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--deep);border-radius:7px;padding:8px 10px;font-size:15px;font-weight:600;font-stretch:84%}
+.g span:last-child{text-align:right}.g b{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.g .won{font-weight:900}
+.brk{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center}
+.brk .col{display:grid;gap:18px}
+.brk svg{width:26px;height:100%;display:block}
+.m{border-radius:8px;overflow:hidden;background:var(--deep)}
+.m div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px;padding:4px 10px;font-weight:700;font-stretch:78%;font-size:16px;line-height:1.05}
+.m div+div{border-top:2px solid #fff3}
+.m div>span{overflow-wrap:anywhere}
+.m .w{background:var(--line);color:var(--ink)}
+.m b{font-weight:900;font-size:19px;font-variant-numeric:tabular-nums}
+.brk h3{margin:0 2px 6px}
 details summary{font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media(max-height:700px){.p{height:38px}.c{height:104px}.c b{font-size:28px}.field{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -187,6 +213,7 @@ details summary{font-weight:800;font-size:17px;min-height:44px;display:flex;alig
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <script src="cards.js"></script>
 <script src="engine.js"></script>
+<script src="season.js"></script>
 <script src="profile.js"></script>
 <script>
 {
@@ -200,7 +227,9 @@ const KEY = 'hard-count-v1', CLUB_KEY = 'hard-count-club';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const RESULT = { td: 'Touchdown', fg: 'Field goal', stop: 'Stopped', turnover: 'Turnover' };
-const ORD = ['', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter', 'Overtime'];
+const ord = q => ['', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter', 'Overtime'][q] || 'Overtime ' + (q - 4);
+const tag = q => q < 5 ? q : q === 5 ? 'OT' : 'OT' + (q - 4);
+const TOTAL = Object.keys(CARDS).length;
 const POS = { QB: 'Quarterback', RB: 'Running back', OL: 'Offensive line', REC: 'Receiver', DL: 'Defensive line', LB: 'Linebacker', DB: 'Defensive back' };
 const COLORS = { teal: 'Teal', navy: 'Navy', brown: 'Brown', black: 'Black' };
 const ORDER = ['QB', 'RB', 'OL', 'REC', 'DL', 'LB', 'DB'];
@@ -269,22 +298,28 @@ const sfx = { tap: () => tone(330, .06), sign: () => { tone(440, .08); tone(660,
   stop: () => tone(196, .35, 1, 'sawtooth', .04), turnover: () => [262, 196, 147].forEach((f, i) => tone(f, .3, 1 + i * .13, 'sawtooth', .04)) };
 
 /* ── flow ── */
-function start(rival) {
+/* season: the key of the league game this is, or null for a friendly. */
+function start(rival, season = null, round = null) {
   const deck = P.decks[P.deck].cards;
   if (HP.problems(deck).length) { toHub('deck'); return; }
-  S = { phase: 'sign', sound: S.sound, rival, g: HC.newGame({ team: 'me', deck }, rival), log: [], tab: 'me' };
+  S = { phase: 'sign', sound: S.sound, rival, season, round, g: HC.newGame({ team: 'me', deck }, rival), log: [], tab: 'me' };
+  S.g.playoff = round === 'semi' || round === 'final';
   beginSigning();
 }
-function toHub(tab) { S = { phase: 'hub', hub: tab || 'play', sound: S.sound, side: S.side, pos: S.pos, show: S.show }; }
+function toHub(tab) { S = { phase: 'hub', hub: tab || 'season', sound: S.sound, side: S.side, pos: S.pos, show: S.show }; }
 /* A game started before clubs existed has no rival set, so it earns nothing. */
 function endGame() {
   S.phase = 'end';
   if (P && S.rival && !S.reward) {
-    S.reward = HP.finishGame(P, { rival: S.rival, score: S.g.sides.map(s => s.score),
-      drives: S.log.flatMap(q => q.d.map((d, i) => ({ mine: i === 0, lane: d.lane, result: d.result }))) });
+    const game = { rival: S.rival, score: S.g.sides.map(s => s.score),
+      drives: S.log.flatMap(q => q.d.map((d, i) => ({ mine: i === 0, lane: d.lane, result: d.result }))) };
+    // If the season moved on elsewhere, this still pays as a friendly.
+    S.counted = !!S.season && S.season === HP.seasonKey(P);
+    S.reward = S.counted ? HP.finishSeasonGame(P, game, simGame) : HP.finishGame(P, game);
     saveClub();
   }
 }
+const simGame = (a, b, playoff) => HC.autoplay(a, b, Math.random, playoff);
 /* Name, short name and color for either sideline. */
 function clubOf(s) {
   if (s.team !== 'me') return { ...TEAMS[s.team], cls: s.team };
@@ -322,7 +357,9 @@ function resolve() {
 function nextStep() {
   if (S.step === 0) { S.step = 1; sfx[S.drives[1].result](); return; }
   if (HC.isOver(S.g)) { endGame(); return; }
-  HC.nextQuarter(S.g); S.left = HC.QUARTER_DRAW; S.drawn = []; S.phase = 'draw'; S.tab = 'me';
+  HC.nextQuarter(S.g);
+  if (!me().offDeck.length && !me().defDeck.length) { beginSigning(); return; } // long playoff overtime
+  S.left = HC.QUARTER_DRAW; S.drawn = []; S.phase = 'draw'; S.tab = 'me';
 }
 
 /* ── pieces ── */
@@ -331,7 +368,7 @@ const shownScore = i => S.g.sides[i].score - (S.phase === 'drive' && S.step === 
 function scoreboard() {
   const club = (i, cls) => { const t = clubOf(S.g.sides[i]);
     return `<div class="club ${t.cls} ${cls}"><span>${t.city}<small>${i ? 'Bot' : 'You'}</small></span><b>${shownScore(i)}</b></div>`; };
-  return `<header class="score">${club(0, '')}<button class="qtr" id="menu" data-act="menu" aria-label="${ORD[S.g.quarter]}. Open menu"><b>${S.g.quarter > 4 ? 'OT' : 'Q' + S.g.quarter}</b><span aria-hidden="true">Menu</span></button>${club(1, 'r')}</header>`;
+  return `<header class="score">${club(0, '')}<button class="qtr" id="menu" data-act="menu" aria-label="${ord(S.g.quarter)}. Open menu"><b>${S.g.quarter > 4 ? tag(S.g.quarter) : 'Q' + S.g.quarter}</b><span aria-hidden="true">Menu</span></button>${club(1, 'r')}</header>`;
 }
 function tile(s, slot, own, cls = '') {
   const c = s.slots[slot], isNew = own && S.undo && S.undo.some(u => u.card.id === c.id);
@@ -399,17 +436,21 @@ const views = {
       <svg class="ball" key="${i}" style="left:${pct}%" viewBox="0 0 38 24" aria-hidden="true"><path d="M1 12Q19-10 37 12 19 34 1 12Z" fill="#8a4a20" stroke="#fbfaf2" stroke-width="2"/><path d="M12 12h14M15 9v6M19 9v6M23 9v6" stroke="#fbfaf2" stroke-width="2"/></svg></div>
       <div aria-live="polite"><div class="res">${RESULT[r.result]}${r.points ? ' +' + r.points : ''}</div><p>${by}. ${note}${r.result === 'turnover' && S.g.quarter < 4 ? ` ${mine ? 'They get' : 'You get'} +3 on the next drive.` : ''}</p></div>
       <div class="why"><div><h3>Offense<b>${r.offTotal}</b></h3>${list(r.off)}</div><div><h3>Defense<b>${r.defTotal}</b></h3>${list(r.def)}</div></div></div></div>
-      <div class="panel"><button class="go full" id="next" data-act="next">${mine ? 'Next: their ball' : last ? 'Final score' : S.g.quarter === 4 ? 'Go to overtime' : 'Start the ' + ORD[S.g.quarter + 1]}</button></div>`;
+      <div class="panel"><button class="go full" id="next" data-act="next">${mine ? 'Next: their ball' : last ? 'Final score' : S.g.quarter >= 4 ? 'Go to ' + ord(S.g.quarter + 1).toLowerCase() : 'Start the ' + ord(S.g.quarter + 1)}</button></div>`;
   },
   end: () => {
     const [a, b] = S.g.sides.map(s => s.score), [us, them] = S.g.sides.map(clubOf), w = S.reward;
     const cell = d => `<td>${LANE_NAME[d.lane]}<br>${RESULT[d.result]}${d.points ? ' +' + d.points : ''}</td>`;
     const won = w ? w.goals.map(id => HP.GOALS.find(g => g.id === id)) : [];
-    return scoreboard() + `<div class="hub"><h1 style="margin:0;font-size:60px;font-weight:900;font-stretch:72%;line-height:.95">${a > b ? 'You win' : a < b ? 'You lose' : 'Tie game'}</h1><p>${us.name} ${a}, ${them.name} ${b}</p>
+    const title = w && w.finish === 'champion' ? 'Champions!' : a > b ? 'You win' : a < b ? 'You lose' : 'Tie game', sea = S.counted && P.season;
+    const place = sea && S.round === 'week' ? HS.standings(sea).findIndex(x => x.club === 'me') + 1 : 0;
+    const status = !sea ? (S.season ? 'Your season had already moved on, so this counted as a friendly.' : '') : w.finish ? w.finish === 'champion' ? `You won season ${sea.n}.` : `${HP.FINISH[w.finish]}. ${cname(sea.champion)} won the title.` : sea.stage === 'final' ? 'You are in the final.' : sea.stage === 'semi' ? `You made the playoffs as the ${nth(place)} seed.` : `You are ${nth(place)} after ${sea.scores.length} of ${HS.WEEKS} games.`;
+    return scoreboard() + `<div class="hub"><h1 style="margin:0;font-size:60px;font-weight:900;font-stretch:72%;line-height:.95">${title}</h1><p>${us.name} ${a}, ${them.name} ${b}${sea && a === b && S.g.playoff ? '. Still tied, so the higher seed advances' : ''}</p>${status ? `<h2>${status}</h2>` : ''}
       ${w ? `<div class="box pay">${w.lines.map(([t, n]) => `<p><span>${t}</span><span>+${n}</span></p>`).join('')}<p class="sum"><span>Coins earned</span><span>+${w.coins}</span></p></div>` : ''}
       ${won.length ? `<div><h2>New ${won.length > 1 ? 'players' : 'player'}</h2><div class="list" style="margin-top:8px">${won.map(g => cardRow(CARDS[g.card], g.text, '')).join('')}</div></div>` : ''}
-      ${P && S.rival ? '<button class="go" id="again" data-act="again">Play them again</button>' : ''}<button class="go" id="club" data-act="club" style="${P && S.rival ? 'background:var(--chalk);box-shadow:none' : ''}">Back to your club</button>
-      <table class="log"><thead><tr><th>Quarter</th><th>Your ball</th><th>Their ball</th></tr></thead><tbody>${S.log.map(x => `<tr><td>${x.q > 4 ? 'OT' : x.q}</td>${cell(x.d[0])}${cell(x.d[1])}</tr>`).join('')}</tbody></table></div>`;
+      ${S.season ? '<button class="go" id="club" data-act="club">Back to the season</button>' : `${P && S.rival ? '<button class="go" id="again" data-act="again">Play them again</button>' : ''}<button class="go" id="club" data-act="club" style="${P && S.rival ? 'background:var(--chalk);box-shadow:none' : ''}">Back to your club</button>`}
+      ${w && w.others && w.others.length ? `<section><h3><span>Around the league</span></h3><div class="games">${w.others.map(gameRow).join('')}</div></section>` : ''}
+      <table class="log"><thead><tr><th>Quarter</th><th>Your ball</th><th>Their ball</th></tr></thead><tbody>${S.log.map(x => `<tr><td>${tag(x.q)}</td>${cell(x.d[0])}${cell(x.d[1])}</tr>`).join('')}</tbody></table></div>`;
   },
   hub: () => P ? hub() : cloud.state === 'loading' ? '<div class="home"><h1><span>Hard</span><span>Count</span></h1><p role="status">Looking for your saved club.</p></div>' : setup(),
 };
@@ -428,15 +469,50 @@ function setup() {
     <div><h2>How a quarter works</h2><br>${HOW}</div></div>`;
 }
 const POS_ORDER = [['QB', 'Quarterbacks'], ['RB', 'Running backs'], ['OL', 'Offensive line'], ['REC', 'Receivers'], ['DL', 'Defensive line'], ['LB', 'Linebackers'], ['DB', 'Defensive backs']];
+const nth = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
+const cname = c => clubOf({ team: c }).city;
+const dot = c => `<i class="dot ${clubOf({ team: c }).cls}"></i>`;
+function gameRow({ clubs: [a, b], score: [x, y] }) {
+  return `<div class="g"><span class="${x > y ? 'won' : ''}">${dot(a)}${cname(a)}</span><b>${x} - ${y}</b><span class="${y > x ? 'won' : ''}">${cname(b)}</span></div>`;
+}
+function table(s) {
+  return `<table class="tbl"><thead><tr><th scope="col" aria-label="Place"></th><th scope="col">Club</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">Diff</th></tr></thead><tbody>${HS.standings(s).map((r, i) => `<tr class="${r.club === 'me' ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td>${i + 1}</td><td>${dot(r.club)}${cname(r.club)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.pf > r.pa ? '+' : ''}${r.pf - r.pa}</td></tr>`).join('')}</tbody></table>`;
+}
+function bracket(s) {
+  const box = g => { const w = g && g.score && HS.winner(g);
+    return `<div class="m">${[0, 1].map(i => { const c = g && g.clubs[i]; return `<div class="${c && c === w ? 'w' : ''}"><span>${c ? `${s.seeds.indexOf(c) + 1}. ${cname(c)}` : 'To be decided'}</span>${g && g.score ? `<b>${g.score[i]}</b>` : ''}</div>`; }).join('')}</div>`; };
+  return `<div class="brk"><div class="col"><h3 style="margin:0"><span>Semifinals</span></h3>${s.semis.map(box).join('')}</div><svg viewBox="0 0 26 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 65H13V165H0M13 115H26" fill="none" stroke="#fbfaf2" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="col"><h3 style="margin:0"><span>Final</span></h3>${box(s.final)}</div></div>`;
+}
+const saved = () => `<p role="status">${{ account: 'Your club is saved to your account.', loading: 'Connecting to your saved club.', device: 'Your club is saved on this device only.' }[cloud.state]}</p>`;
+const deckLine = () => { const d = P.decks[P.deck], bad = HP.problems(d.cards);
+  return `<div class="box"><div class="row"><div><strong>${esc(d.name)}</strong><p>${bad.length ? esc(bad.join('. ')) + '.' : 'Ready to play.'}</p></div><button class="sm ${bad.length ? 'y' : ''}" id="go-deck" data-act="hub" data-k="deck">${bad.length ? 'Fix deck' : 'Edit deck'}</button></div></div>`; };
 const byPower = (a, b) => b.power - a.power || !!b.ability - !!a.ability || a.name.localeCompare(b.name);
 const hubTabs = {
+  season() {
+    const s = P.season, g = s && HS.nextGame(s), past = P.history.slice().reverse();
+    const history = past.length ? `<section><h3><span>Past seasons</span><span>${P.stats.titles} ${P.stats.titles === 1 ? 'title' : 'titles'}</span></h3><div class="games">${past.map(h => `<div class="g" style="grid-template-columns:auto minmax(0,1fr) auto"><b>${h.n}</b><span style="text-align:left">${HP.FINISH[h.finish]}</span><span>${h.w}-${h.l}-${h.t}</span></div>`).join('')}</div></section>` : '';
+    const pay = HP.SEASON_PAY, payouts = `<div class="box pay"><strong>Season payouts</strong>${[['Win the title', 'champion'], ['Lose the final', 'runner-up'], ['Lose the semifinal', 'semifinal'], ['Miss the playoffs', 'missed']].map(([t, k]) => `<p><span>${t}</span><span>+${pay[k]}</span></p>`).join('')}</div>`;
+    const begin = n => `<button class="go" id="begin" data-act="begin">Start season ${n}</button>`;
+    if (!s) return `<h2>Eight clubs, one title</h2><p>Play all seven rivals once. The top four clubs make the playoffs, then it’s a semifinal and a final.</p>${begin(P.history.length + 1)}${payouts}<p>Every season game also pays its usual coins. You can change your deck between games.</p>${history}${saved()}`;
+    if (!g) { const me = s.champion === 'me';
+      return `<h2 style="font-size:40px;font-stretch:74%">${me ? 'League champions!' : HP.FINISH[s.finish]}</h2><p>${me ? `${cname('me')} won season ${s.n}.` : `${cname(s.champion)} won season ${s.n}.`} Your new season has the same rivals in a new order.</p>${begin(P.history.length + 1)}${bracket(s)}<section><h3><span>Final standings</span></h3>${table(s)}</section>${history}${saved()}`; }
+    const t = TEAMS[g.rival], where = { week: `Season ${s.n}, game ${g.week + 1} of ${HS.WEEKS}`, semi: `Season ${s.n} semifinal`, final: `Season ${s.n} championship` }[g.round];
+    const row = HS.standings(s).find(x => x.club === g.rival);
+    const mine = s.scores.map((w, i) => ({ clubs: s.weeks[i][0], score: w[0] })), league = s.scores.length ? s.weeks[s.scores.length - 1].map((c, i) => ({ clubs: c, score: s.scores[s.scores.length - 1][i] })).slice(1) : [];
+    return `<div class="next ${g.rival}"><div><p>${where}</p><strong>${t.name}</strong><p>${t.style}${s.scores.length ? `, ${row.w}-${row.l}-${row.t}` : ''}. ${t.blurb}</p></div><button class="go" id="kick" data-act="kick">${{ week: 'Play this game', semi: 'Play the semifinal', final: 'Play for the title' }[g.round]}</button>${g.playoff ? '<p>Lose and you’re out. Ties go to overtime until someone leads.</p>' : ''}</div>
+      ${deckLine()}${s.stage !== 'regular' ? bracket(s) : ''}
+      <section><h3><span>Standings</span><span>Top four make the playoffs</span></h3>${table(s)}</section>
+      ${mine.length ? `<section><h3><span>Your results</span></h3><div class="games">${mine.map(gameRow).join('')}</div></section>` : ''}
+      ${league.length ? `<section><h3><span>Around the league, week ${s.scores.length}</span></h3><div class="games">${league.map(gameRow).join('')}</div></section>` : ''}
+      ${s.stage === 'regular' ? `<section><h3><span>Still to play</span></h3><div class="games">${s.weeks.slice(s.scores.length).map((w, i) => `<div class="g" style="grid-template-columns:auto minmax(0,1fr)"><b>${s.scores.length + i + 1}</b><span style="text-align:left">${dot(w[0][1])}${TEAMS[w[0][1]].name}</span></div>`).join('')}</div></section>` : ''}${payouts}${history}${saved()}`;
+  },
   play() {
-    const d = P.decks[P.deck], bad = HP.problems(d.cards), st = P.stats;
-    return `<div class="box"><div class="row"><div><strong>${esc(d.name)}</strong><p>${bad.length ? esc(bad.join('. ')) + '.' : 'Ready to play.'}</p></div><button class="sm ${bad.length ? 'y' : ''}" id="go-deck" data-act="hub" data-k="deck">${bad.length ? 'Fix deck' : 'Edit deck'}</button></div></div>
-      <h2>Pick a rival</h2><div class="pick">${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="rival-${k}" data-act="play" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span><span class="rec">${st.beaten[k] ? `Beaten ${st.beaten[k]} ${st.beaten[k] === 1 ? 'time' : 'times'}` : `First win pays ${HP.PAY.firstWin} extra coins`}</span></button>`).join('')}</div>
+    const st = P.stats;
+    return `${deckLine()}
+      <div><h2>Play a friendly</h2><p>Pays coins and counts for goals, but not for your season.</p></div><div class="pick">${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="rival-${k}" data-act="play" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span><span class="rec">${st.beaten[k] ? `Beaten ${st.beaten[k]} ${st.beaten[k] === 1 ? 'time' : 'times'}` : `First win pays ${HP.PAY.firstWin} extra coins`}</span></button>`).join('')}</div>
       <p>A win pays ${HP.PAY.win} coins, a tie ${HP.PAY.tie}, a loss ${HP.PAY.loss}. Record: ${st.wins} ${st.wins === 1 ? 'win' : 'wins'} in ${st.games} ${st.games === 1 ? 'game' : 'games'}.</p>
       <details><summary>How a quarter works</summary>${HOW}</details>
-      <p role="status">${{ account: 'Your club is saved to your account.', loading: 'Connecting to your saved club.', device: 'Your club is saved on this device only.' }[cloud.state]}</p>`;
+      ${saved()}`;
   },
   deck() {
     const d = P.decks[P.deck], t = HP.tally(d.cards), bad = HP.problems(d.cards), side = S.side || 'off';
@@ -456,26 +532,26 @@ const hubTabs = {
     const groups = POS_ORDER.filter(([p]) => pos === 'all' || p === pos).map(([p, n]) => [n, list.filter(c => c.pos === p).sort(byPower)]).filter(g => g[1].length);
     const act = c => { if (show === 'own') return ''; const g = HP.goalFor(c.id), pr = HP.price(c.id);
       return g ? `<button class="sm" id="b-${c.id}" data-act="hub" data-k="goals">See goal</button>` : `<button class="sm y" id="b-${c.id}" data-act="ask" data-id="${c.id}" ${P.coins < pr ? 'disabled' : ''} aria-label="${c.name}, ${pr} coins">${pr} coins</button>`; };
-    return `<div class="chips"><button id="show-get" data-act="show" data-k="get" aria-pressed="${show === 'get'}">To collect (${100 - P.owned.length})</button><button id="show-own" data-act="show" data-k="own" aria-pressed="${show === 'own'}">Yours (${P.owned.length})</button></div>
+    return `<div class="chips"><button id="show-get" data-act="show" data-k="get" aria-pressed="${show === 'get'}">To collect (${TOTAL - P.owned.length})</button><button id="show-own" data-act="show" data-k="own" aria-pressed="${show === 'own'}">Yours (${P.owned.length})</button></div>
       <div class="chips" role="group" aria-label="Position">${[['all', 'All'], ...POS_ORDER.map(([p]) => [p, HP.POS_NAME[p]])].map(([k, n]) => `<button id="pos-${k}" data-act="pos" data-k="${k}" aria-pressed="${pos === k}">${n}</button>`).join('')}</div>
       ${groups.length ? groups.map(([n, l]) => `<section><h3><span>${n}</span><span>${l.length}</span></h3><div class="list">${l.map(c => cardRow(c, '', act(c))).join('')}</div></section>`).join('') : '<p>You own every player at this position.</p>'}`;
   },
   goals() {
-    return `<p>Finish a goal and its player joins your club. These eight can’t be bought.</p><div class="list" style="gap:10px">${HP.GOALS.map(g => { const n = Math.min(g.need, g.get(P.stats)), done = P.goals.includes(g.id);
+    return `<p>Finish a goal and its player joins your club. These ${HP.GOALS.length} players can’t be bought.</p><div class="list" style="gap:10px">${HP.GOALS.map(g => { const n = Math.min(g.need, g.get(P.stats)), done = P.goals.includes(g.id);
       return `<div class="box"><div class="row"><strong>${g.text}</strong><span>${done ? 'Done' : `${n} of ${g.need}`}</span></div><div class="prog"><i style="width:${done ? 100 : n / g.need * 100}%"></i></div>${cardRow(CARDS[g.card], '', '')}</div>`; }).join('')}</div>`;
   },
 };
 function hub() {
-  const k = S.hub || 'play', t = HP.tally(P.decks[P.deck].cards);
-  return `<header class="club-top ${COLORS[P.club.color] ? P.club.color : 'teal'}"><div><h1>${esc(P.club.name)}</h1><p>${k === 'deck' ? `Offense ${t.off}/15, defense ${t.def}/15` : `${P.owned.length} of 100 players`}</p></div><div class="coins"><b>${P.coins}</b>coins</div></header>
+  const k = hubTabs[S.hub] ? S.hub : 'season', t = HP.tally(P.decks[P.deck].cards);
+  return `<header class="club-top ${COLORS[P.club.color] ? P.club.color : 'teal'}"><div><h1>${esc(P.club.name)}</h1><p>${k === 'deck' ? `Offense ${t.off}/15, defense ${t.def}/15` : `${P.owned.length} of ${TOTAL} players`}</p></div><div class="coins"><b>${P.coins}</b>coins</div></header>
     <div class="hub" id="hub-body">${hubTabs[k]()}</div>
-    <nav class="nav" aria-label="Club">${[['play', 'Play'], ['deck', 'Deck'], ['players', 'Players'], ['goals', 'Goals']].map(([id, n]) => `<button id="nav-${id}" data-act="hub" data-k="${id}" ${k === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
+    <nav class="nav" aria-label="Club">${[['season', 'Season'], ['play', 'Friendly'], ['deck', 'Deck'], ['players', 'Players'], ['goals', 'Goals']].map(([id, n]) => `<button id="nav-${id}" data-act="hub" data-k="${id}" ${k === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
 }
 const tabTitle = () => S.tab === 'bot' ? (S.phase === 'calls' ? 'Their lineup' : 'Their last lineup') : 'Your lineup';
 
 let lastPhase = null;
 function render() {
-  const h = $('hand'), x = h ? h.scrollLeft : 0, where = S.phase + (S.phase === 'hub' ? S.hub || 'play' : ''), f = document.querySelector('.field,.hub,.home'), y = f && lastPhase === where ? f.scrollTop : 0, chips = [...document.querySelectorAll('.chips')].map(e => e.scrollLeft), focus = document.activeElement && document.activeElement.id;
+  const h = $('hand'), x = h ? h.scrollLeft : 0, where = S.phase + (S.phase === 'hub' ? S.hub || 'season' : ''), f = document.querySelector('.field,.hub,.home'), y = f && lastPhase === where ? f.scrollTop : 0, chips = [...document.querySelectorAll('.chips')].map(e => e.scrollLeft), focus = document.activeElement && document.activeElement.id;
   app.innerHTML = views[S.phase]();
   if ($('hand')) $('hand').scrollLeft = x;
   const nf = document.querySelector('.field,.hub,.home'); if (nf) nf.scrollTop = y;
@@ -496,15 +572,17 @@ function playerDialog(slot, own) {
 }
 function menu() {
   openDialog(`<h2 id="dlg-t">Rules</h2><ul><li><strong>Run:</strong> RB + OL against 2 DL.</li><li><strong>Short pass:</strong> QB + short receivers against 2 LB.</li><li><strong>Deep pass:</strong> QB + deep receivers against 2 DB.</li>
-    <li>Defending the right matchup adds +6.</li><li>Win by 7 or more: touchdown, 7 points. Win by 1 to 6: field goal, 3 points. A tie is a stop.</li><li>Lose by 8 or more: turnover. The other team gets +3 next quarter.</li><li>Signed players stay all game. Unspent money carries over.</li><li>Tied after 4 quarters: one overtime quarter.</li></ul>
-    <div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button class="alt" data-act="quit">Quit this game (no coins)</button></div>`);
+    <li>Defending the right matchup adds +6.</li><li>Win by 7 or more: touchdown, 7 points. Win by 1 to 6: field goal, 3 points. A tie is a stop.</li><li>Lose by 8 or more: turnover. The other team gets +3 next quarter.</li><li>Signed players stay all game. Unspent money carries over.</li><li>${S.g.playoff ? 'Playoffs: overtime quarters continue until someone leads.' : 'Tied after 4 quarters: one overtime quarter.'}</li></ul>
+    <div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="sound">Sound: ${S.sound ? 'on' : 'off'}</button><button class="alt" data-act="quit">${S.phase === 'end' ? 'Leave' : S.season ? 'Forfeit this game' : 'Quit this game (no coins)'}</button></div>`);
 }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 const acts = {
-  play: d => { sfx.sign(); start(d.k); }, again: () => { sfx.sign(); start(S.rival); }, club: () => toHub('play'),
+  play: d => { sfx.sign(); start(d.k); }, again: () => { sfx.sign(); start(S.rival); }, club: () => toHub(S.season ? 'season' : 'play'),
+  begin: () => { HP.startSeason(P); saveClub(); sfx.sign(); },
+  kick: () => { const g = P.season && HS.nextGame(P.season); if (g) { sfx.sign(); start(g.rival, HP.seasonKey(P), g.round); } },
   color: d => { S.form.color = d.k; },
-  found: d => { P = HP.newProfile(d.k, { name: S.form.name.trim() || 'Home team', color: S.form.color }); saveClub(); toHub('play'); sfx.sign(); },
+  found: d => { P = HP.newProfile(d.k, { name: S.form.name.trim() || 'Home team', color: S.form.color }); saveClub(); toHub('season'); sfx.sign(); },
   hub: d => { dlg.close(); S.hub = d.k; }, side: d => { S.side = d.k; }, pos: d => { S.pos = d.k; }, show: d => { S.show = d.k; },
   useDeck: d => { P.deck = +d.i; saveClub(); },
   newDeck: () => { P.decks.push({ name: 'Deck ' + (P.decks.length + 1), cards: [] }); P.deck = P.decks.length - 1; saveClub(); },
@@ -534,7 +612,13 @@ const acts = {
   player: d => { playerDialog(d.slot, !!d.own); return false; }, menu: () => { menu(); return false; },
   move: d => { HC.moveReceiver(me(), d.slot); dlg.close(); sfx.tap(); },
   sound: () => { S.sound = !S.sound; write(KEY, S); menu(); sfx.tap(); return false; },
-  quit: () => { dlg.close(); toHub('play'); }, close: () => { dlg.close(); return false; },
+  quit: () => {
+    if (S.season && S.phase !== 'end' && !S.sure) { S.sure = true;
+      openDialog('<h2 id="dlg-t">Forfeit this game?</h2><p>It counts as a 7-0 loss in your season and pays no coins. To take a break instead, just close the page. Your game will be here when you come back.</p><div class="btns"><button class="go" data-act="stay">Keep playing</button><button class="alt" data-act="quit">Forfeit</button></div>'); return false; }
+    const live = S.season && S.phase !== 'end' && P && S.season === HP.seasonKey(P), to = S.season ? 'season' : 'play';
+    if (live) { HP.finishSeasonGame(P, null, simGame); saveClub(); }
+    dlg.close(); toHub(to);
+  }, stay: () => { S.sure = false; dlg.close(); return false; }, close: () => { dlg.close(); return false; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');

@@ -1,5 +1,5 @@
-/* Balance check: node hard-count/simulate.js [games] [rivals|decisions|collection] */
-const HC = require('./engine.js'), HP = require('./profile.js');
+/* Balance check: node hard-count/simulate.js [games] [rivals|decisions|collection|season] */
+const HC = require('./engine.js'), HP = require('./profile.js'), HS = require('./season.js');
 function seeded(n) { return () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const any = (a, rng) => a[Math.floor(rng() * a.length)];
 const smart = {
@@ -46,6 +46,19 @@ const modes = {
   collection() {
     const full = build(['role', 'starter', 'star', 'superstar']), noSS = build(['role', 'starter', 'star']), cheap = build(['role', 'starter']);
     for (const s of ['anvils', 'comets']) { run('full collection vs ' + s, [own(full), s]); run('no superstars vs ' + s, [own(noSS), s]); run('roles + starters only vs ' + s, [own(cheap), s]); }
+  },
+  /* Whole seasons with the bot in your seat. */
+  season() {
+    const rng = seeded(11), full = build(['role', 'starter', 'star', 'superstar']);
+    for (const [label, deck] of [['anvils starter', HC.TEAMS.anvils.deck], ['comets starter', HC.TEAMS.comets.deck], ['full collection', full]]) {
+      const c = {}, wins = {}; let w = 0;
+      for (let i = 0; i < N; i++) {
+        const s = HS.newSeason(1 + i % 2, rng); let g;
+        while ((g = HS.nextGame(s))) HS.advance(s, HC.autoplay(own(deck), g.rival, rng, g.playoff), (a, b, p) => HC.autoplay(a, b, rng, p));
+        c[s.finish] = (c[s.finish] || 0) + 1; w += HS.myRow(s).w; wins[s.champion] = (wins[s.champion] || 0) + 1;
+      }
+      console.log(label.padEnd(16), 'avg wins', (w / N).toFixed(1), Object.entries(c).map(([k, v]) => k + ' ' + pc(v / N)).join(', '), '| titles', Object.entries(wins).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + pc(v / N)).join(' '));
+    }
   },
 };
 modes[mode]();

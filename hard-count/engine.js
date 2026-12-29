@@ -9,6 +9,8 @@ const LANES = ['run', 'short', 'deep'];
 const LANE_NAME = { run: 'Run', short: 'Short pass', deep: 'Deep pass' };
 const { ABILITIES, TIERS, CARDS, TEAMS } = typeof require === 'function' ? require('./cards.js') : root.HC_CARDS;
 const PAYROLL = 6, KEY_BONUS = 6, OPENING_DRAW = 4, QUARTER_DRAW = 3;
+/* Playoff games keep going while tied, up to here. */
+const LAST_PLAYOFF_QUARTER = 12;
 const REC_SLOTS = ['R0', 'R1', 'R2'];
 const SLOTS = {
   QB: ['QB'], RB: ['RB'], OL: ['OL'], REC: REC_SLOTS,
@@ -136,7 +138,8 @@ function playQuarter(g, calls) {
 }
 function isOver(g) {
   const [a, b] = g.sides;
-  return g.quarter >= 5 || (g.quarter === 4 && a.score !== b.score);
+  if (g.quarter < 4) return false;
+  return a.score !== b.score || g.quarter >= (g.playoff ? LAST_PLAYOFF_QUARTER : 5);
 }
 function nextQuarter(g) { g.quarter++; g.sides.forEach(s => { s.money += PAYROLL; }); }
 
@@ -213,10 +216,23 @@ function botAudible(s, opp, attack, key, quarter) {
   if (val(best) - val(attack) >= 3) { s.audibleUsed = true; return best; }
   return attack;
 }
+/* A whole game between two bots; returns the score. */
+function autoplay(a, b, rng = Math.random, playoff = false) {
+  const g = newGame(a, b, rng);
+  g.playoff = playoff;
+  for (;;) {
+    const seen = g.sides.map(snapshot);
+    g.sides.forEach((s, i) => { if (g.quarter > 1) botDraw(s, rng); botSetup(s, seen[1 - i], g.quarter); });
+    const calls = g.sides.map((s, i) => botCalls(s, g.sides[1 - i], g.quarter, rng));
+    playQuarter(g, calls.map((c, i) => ({ ...c, attack: botAudible(g.sides[i], g.sides[1 - i], c.attack, calls[1 - i].defend, g.quarter) })));
+    if (isOver(g)) return g.sides.map(s => s.score);
+    nextQuarter(g);
+  }
+}
 const snapshot = s => ({ ...s, slots: { ...s.slots }, routes: { ...s.routes }, attacks: s.attacks.slice(), hand: [] });
 
 const HC = { LANES, LANE_NAME, TIERS, ABILITIES, CARDS, TEAMS, isOff, SLOTS, REC_SLOTS, DEF_SLOTS, QUARTER_DRAW, KEY_BONUS,
   buildDeck, newGame, draw, has, slotFor, canSign, sign, undoSign, moveReceiver, matchup, playQuarter, isOver, nextQuarter,
-  botDraw, botSetup, botSign, botRoutes, botCalls, botAudible, canAudible, snapshot, solve };
+  botDraw, botSetup, botSign, botRoutes, botCalls, botAudible, canAudible, autoplay, snapshot, solve };
 if (typeof module !== 'undefined' && module.exports) module.exports = HC; else root.HC = HC;
 })(this);

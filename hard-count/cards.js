@@ -1,4 +1,4 @@
-/* Hard Count — every card in the game, and the four rival decks.
+/* Hard Count — every card in the game, and the seven rival decks.
    A card's id is its name in lower case with dashes. Saved collections hold
    those ids, so never rename a card once people own it. */
 (function (root) {
@@ -49,6 +49,10 @@ const ABILITIES = {
   seal:     off('Seal block',   '+2 on runs.', c => c.pass ? 0 : 2),
   returner: off('Return man',   '+3 in the 1st quarter when you attack his lane.', c => c.inLane && c.quarter === 1 ? 3 : 0),
   chip:     off('Chip block',   '+1 on every pass attack.', c => c.pass ? 1 : 0),
+  // season rewards
+  mismatch: off('Mismatch',     '+2 when you attack his lane, short or deep.', c => c.inLane ? 2 : 0),
+  dual:     off('Dual threat',  '+4 on short attacks, on top of his runs.', c => c.lane === 'short' ? 4 : 0),
+  captain:  def('Field captain', '+2 against every attack.', () => 2),
   // collectible, defense
   goalwall: { name: 'Goal-line wall', text: 'Rushing touchdowns against you become field goals.' },
   bullrush: def('Bull rush',    '+4 against deep attacks.', c => c.lane === 'deep' ? 4 : 0),
@@ -108,6 +112,12 @@ const COLLECTIBLE = {
   DB: ['star:Malachi Rowe::robber', 'star:Quentin Ash::pick', 'starter:Devin Ostrander::slot', 'starter:Amos Tilley::help',
        'starter:Cedric Hale::support', 'role:Jonas Reece::nickel', 'role:Tyree Combs::dime'],
 };
+/* Won in league play. */
+const SEASON = {
+  RB: ['superstar:Jericho Vance::dual'],
+  REC: ['starter:Dominic Shaw:TE:mismatch'],
+  LB: ['star:Obadiah Cross::captain'],
+};
 const TIERS = {
   walkon:    { name: 'Walk-on',     cost: 0, power: 1 },
   role:      { name: 'Role player', cost: 1, power: 2 },
@@ -128,6 +138,7 @@ function register(groups) {
 }
 const anvils = register(BASE.anvils), comets = register(BASE.comets);
 register(COLLECTIBLE);
+register(SEASON);
 const names = s => s.split(',').map(n => slug(n.trim()));
 
 const TEAMS = {
@@ -143,6 +154,21 @@ const TEAMS = {
       Lucian Frost, Mateo Silvera, Silas Quill, Dex Romero, Benny Cho, Gordon Nash,
       Barrett Knox, Lars Dunham, Leon Tupou, Mitch Corrigan, Skip Ferraro, Corey Vance-Hill, Jonah Tills, Emmett Rusk, Dale Fontaine, Arlo Lund,
       Quentin Ash, Trey Lockhart, Amos Tilley, Devin Ostrander, Tyree Combs`) },
+  sawyers: { name: 'Boise Sawyers', city: 'Boise', short: 'BOI', style: 'Big blockers', blurb: 'You know the run is coming. Stopping it is the hard part.',
+    deck: names(`Simon Achebe, Cy Brannock, Teddy Voss, Boone Tarkington, Perrin Oakes, Bubba Strickland, Big Mike Szymko, Clem Vandergrift, Norris Gage,
+      Harlan Brock, Otto Greer, Hollis Crane, Silas Quill, Eli Stubbs, Gordon Nash,
+      Moses Ironwood, Barrett Knox, Javon Pruitt, Dutch Kowalczyk, Mitch Corrigan, Rafe Castellano, Jonah Tills, Curtis Bly, Nate Okonjo, Wes Garrity,
+      Kip Renner, Cedric Hale, Percy Langdon, Andre Mott, Luther Sayles`) },
+  riptide: { name: 'Tacoma Riptide', city: 'Tacoma', short: 'TAC', style: 'Takeaways', blurb: 'Throw deep at your own risk.',
+    deck: names(`Wendell Okafor-Lane, Perry Nakai, Lyle Amstutz, Ignacio Bell, Deuce Fairweather, Grady Tull, Ephraim Stone, Otis Bramble, Fitz Moreau,
+      Jet Valentine, Jamal Winslow, Dex Romero, Silas Quill, Theo Banks-Ivey, Benny Cho,
+      Nikolai Varga, Lars Dunham, Leon Tupou, Barrett Knox, Ike Mendel, Solomon Crowe, Rafe Castellano, Colin Whitaker, Corey Vance-Hill, Pat Oduya,
+      Isaiah Nightingale, Quentin Ash, Amos Tilley, Donovan Ames, Jonas Reece`) },
+  furies: { name: 'Macon Furies', city: 'Macon', short: 'MAC', style: 'Late-game', blurb: 'Build a lead early. They own the 4th quarter.',
+    deck: names(`Dash Montclair, Perry Nakai, Walt Kessling, Milo Bassett, Perrin Oakes, Lamar Pyle, Gus Halvorsen, Otis Bramble, Dell Rucker,
+      Quincy Adebayo-Reed, Roman Achterberg, Marv Delacroix, Tobias Finch, Otto Greer, Cal Dunphy,
+      Thaddeus Kane, Dutch Kowalczyk, Reggie Slade, Mitch Corrigan, Hank Umber, Nate Okonjo, Emmett Rusk, Curtis Bly, Dale Fontaine, Arlo Lund,
+      Donovan Ames, Zeke Purcell, Devin Ostrander, Tyree Combs, Vince Tallow`) },
 };
 
 const out = { ABILITIES, TIERS, CARDS, TEAMS };

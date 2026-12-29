@@ -41,7 +41,7 @@ test('rewards: pay, first-win bonus once, goals once', () => {
   r = HP.finishGame(p, game(7, 3)); assert.equal(r.coins, 100); assert.deepEqual(r.goals, []);
   assert.equal(HP.finishGame(p, game(3, 3)).coins, 75); assert.equal(HP.finishGame(p, game(0, 3)).coins, 50);
   assert.equal(p.coins, 425); assert.equal(p.owned.length, 32);
-  ['anvils', 'foghorns'].forEach(t => HP.finishGame(p, game(3, 0, [], t)));
+  ['anvils', 'foghorns', 'sawyers', 'riptide', 'furies'].forEach(t => HP.finishGame(p, game(3, 0, [], t)));
   assert.ok(!p.goals.includes('rivals'));
   assert.deepEqual(HP.finishGame(p, game(3, 0, [], 'mirage')).goals, ['rivals']);
 });
