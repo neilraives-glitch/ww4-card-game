@@ -4,10 +4,28 @@
 (function (root) {
 'use strict';
 const HC = typeof require === 'function' ? require('./engine.js') : root.HC;
-const RIVALS = Object.keys(HC.TEAMS), CLUBS = ['me', ...RIVALS], WEEKS = CLUBS.length - 1;
+const { TEAMS } = HC, WEEKS = 7;
+const isClub = c => c === 'me' || Object.hasOwn(TEAMS, c);
+const clubsOf = s => ['me', ...s.weeks.map(w => w[0][1])];
 
-/* Season 1 saves the toughest rival for last; later seasons mix the order. */
-const FIRST_ORDER = ['anvils', 'comets', 'sawyers', 'foghorns', 'riptide', 'furies', 'mirage'];
+/* Seven rivals for season n: more contenders each season up to the third.
+   Teams you haven't met in a season come first, and two teams that share a
+   nickname never land in the same season. Season 1 runs easiest to hardest. */
+const MIX = [[3, 3, 1], [2, 3, 2], [1, 3, 3]];
+function pickRivals(n, mine, seen, rng = Math.random) {
+  const nicks = new Set(mine ? [TEAMS[mine].nick] : []), out = [];
+  MIX[Math.min(n, MIX.length) - 1].forEach((count, level) => {
+    const pool = shuffle(Object.values(TEAMS).filter(t => t.level === level && t.id !== mine), rng)
+      .sort((a, b) => seen.includes(a.id) - seen.includes(b.id));
+    for (const t of pool) { if (!count) break; if (nicks.has(t.nick)) continue; nicks.add(t.nick); out.push(t.id); count--; }
+  });
+  return n === 1 ? out : shuffle(out, rng);
+}
+function shuffle(a, rng) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 function schedule(order) {
   // Circle method: `me` stays put and the others rotate, so everyone meets once.
   const n = order.length, weeks = [];
@@ -18,13 +36,12 @@ function schedule(order) {
   }
   return weeks;
 }
-function newSeason(n, rng = Math.random) {
-  const order = FIRST_ORDER.slice();
-  if (n > 1) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  return { n, stage: 'regular', weeks: schedule(order), scores: [], seeds: [], semis: [], final: null, champion: null };
+function newSeason(n, rivals) {
+  return { n, stage: 'regular', weeks: schedule(rivals), scores: [], seeds: [], semis: [], final: null, champion: null };
 }
 
 function standings(s) {
+  const CLUBS = clubsOf(s);
   const t = Object.fromEntries(CLUBS.map(c => [c, { club: c, w: 0, l: 0, t: 0, pf: 0, pa: 0 }]));
   s.scores.forEach((week, w) => week.forEach(([x, y], i) => {
     const [a, b] = s.weeks[w][i].map(c => t[c]);
@@ -83,6 +100,8 @@ const myRow = s => standings(s).find(r => r.club === 'me');
 /* Check a saved season piece by piece; anything off and it is dropped. */
 function load(s) {
   try {
+    const CLUBS = clubsOf(s);
+    if (new Set(CLUBS).size !== 8 || !CLUBS.every(isClub)) return null;
     const club = c => { if (!CLUBS.includes(c)) throw 0; return c; }, num = x => { if (!Number.isInteger(x) || x < 0) throw 0; return x; };
     const pair = (p, f) => { if (!Array.isArray(p) || p.length !== 2) throw 0; return p.map(f); };
     const game = g => ({ clubs: pair(g.clubs, club), score: g.score ? pair(g.score, num) : null });
@@ -98,6 +117,6 @@ function load(s) {
   } catch (e) { return null; }
 }
 
-const out = { RIVALS, CLUBS, WEEKS, newSeason, standings, nextGame, advance, winner, loser, myRow, load };
+const out = { isClub, clubsOf, WEEKS, pickRivals, newSeason, standings, nextGame, advance, winner, loser, myRow, load };
 if (typeof module !== 'undefined' && module.exports) module.exports = out; else root.HS = out;
 })(this);

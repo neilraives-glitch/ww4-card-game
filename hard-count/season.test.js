@@ -2,20 +2,22 @@
 const test = require('node:test'), assert = require('node:assert');
 const HC = require('./engine.js'), HS = require('./season.js'), HP = require('./profile.js');
 const fresh = () => HP.newProfile('anvils', { name: 'Home team', color: 'teal' });
-const chalk = (a, b) => (HS.CLUBS.indexOf(a) < HS.CLUBS.indexOf(b) ? [10, 3] : [3, 10]);
-const G = (a, b) => ({ rival: 'comets', score: [a, b], drives: [] });
+const RANK = require('./teams.js').RANKS;
+const chalk = (a, b) => (RANK.indexOf(a) < RANK.indexOf(b) ? [10, 3] : [3, 10]);
+const season = n => HS.newSeason(n, HS.pickRivals(n, null, []));
+const G = (a, b) => ({ rival: 'dc-defenders', score: [a, b], drives: [] });
 const copy = x => JSON.parse(JSON.stringify(x));
 
 test('schedule: everyone plays every week and meets everyone once', () => {
   for (const n of [1, 2, 3]) {
-    const s = HS.newSeason(n), met = new Set();
+    const s = season(n), met = new Set();
     s.weeks.forEach(w => { assert.equal(new Set(w.flat()).size, 8); assert.equal(w[0][0], 'me'); w.forEach(g => met.add([...g].sort().join())); });
     assert.equal(met.size, 28);
   }
-  assert.equal(HS.newSeason(1).weeks[6][0][1], 'mirage');
+  assert.equal(HC.TEAMS[season(1).weeks[6][0][1]].level, 2);
 });
 test('standings: wins, then ties, then point difference', () => {
-  const s = HS.newSeason(1);
+  const s = season(1);
   HS.advance(s, [7, 7], () => [14, 0]);
   const t = HS.standings(s); assert.deepEqual(t.slice(0, 3).map(r => r.w), [1, 1, 1]); assert.equal(t.slice(3, 5).every(r => r.t === 1), true);
   assert.equal(t.reduce((n, r) => n + r.pf - r.pa, 0), 0);
@@ -44,7 +46,7 @@ test('losing the semifinal, the final, and forfeiting', () => {
   assert.equal(r.coins, 0); assert.equal(p.stats.games, 0); assert.equal(HS.myRow(p.season).l, 1);
 });
 test('a playoff game tied at the limit goes to the higher seed', () => {
-  assert.equal(HS.winner({ clubs: ['mirage', 'me'], score: [3, 3] }), 'mirage');
+  assert.equal(HS.winner({ clubs: ['dc-defenders', 'me'], score: [3, 3] }), 'dc-defenders');
 });
 test('a season survives saving at every stage, and junk is dropped', () => {
   const p = fresh(); HP.startSeason(p);
@@ -55,7 +57,18 @@ test('a season survives saving at every stage, and junk is dropped', () => {
   const q = HP.load(old); assert.equal(q.season, null); assert.deepEqual(q.history, []); assert.equal(q.stats.titles, 0);
 });
 test('real bot games drive a whole season', () => {
-  const s = HS.newSeason(2); let n = 0;
+  const s = season(2); let n = 0;
   while (HS.nextGame(s)) { const g = HS.nextGame(s); HS.advance(s, HC.autoplay('anvils', g.rival, Math.random, g.playoff), (a, b, p) => HC.autoplay(a, b, Math.random, p)); n++; }
-  assert.ok(n >= 7 && n <= 9); assert.ok(HS.CLUBS.includes(s.champion));
+  assert.ok(n >= 7 && n <= 9); assert.ok(HS.clubsOf(s).includes(s.champion));
+});
+test('rivals: never you or a shared nickname, and everyone comes around within a few seasons', () => {
+  for (const mine of [null, ...Object.keys(HC.TEAMS)]) {
+    const p = HP.newProfile('anvils', { team: mine }), met = new Set();
+    for (let k = 0; k < 14; k++) {
+      p.season = null; HP.startSeason(p); p.history.push({ n: k + 1, w: 0, l: 7, t: 0, finish: 'missed', champion: 'dc-defenders' });
+      const c = HS.clubsOf(p.season).slice(1), nicks = c.concat(mine || []).map(x => HC.TEAMS[x].nick);
+      assert.equal(c.length, 7); assert.equal(new Set(nicks).size, nicks.length); assert.ok(!c.includes(mine)); c.forEach(x => met.add(x));
+      if (k === 2) assert.ok(met.size >= 15, String(met.size));
+    }
+  }
 });

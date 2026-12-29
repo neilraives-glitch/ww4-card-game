@@ -1,4 +1,4 @@
-/* Hard Count — every card in the game, and the seven rival decks.
+/* Hard Count — every card in the game, and the two starter decks.
    A card's id is its name in lower case with dashes. Saved collections hold
    those ids, so never rename a card once people own it. */
 (function (root) {
@@ -139,38 +139,12 @@ function register(groups) {
 const anvils = register(BASE.anvils), comets = register(BASE.comets);
 register(COLLECTIBLE);
 register(SEASON);
-const names = s => s.split(',').map(n => slug(n.trim()));
-
-const TEAMS = {
-  anvils: { name: 'Dayton Anvils', city: 'Dayton', short: 'DAY', style: 'Run-first', blurb: 'Pound the run, then burn them with play action.', deck: anvils },
-  comets: { name: 'Reno Comets', city: 'Reno', short: 'REN', style: 'Pass-first', blurb: 'Spread them out, then change the play at the line.', deck: comets },
-  foghorns: { name: 'Duluth Foghorns', city: 'Duluth', short: 'DUL', style: 'Defense-first', blurb: 'Win ugly. They punish the attack you repeat.',
-    deck: names(`Simon Achebe, Cy Brannock, Walt Kessling, Perrin Oakes, Ignacio Bell, Bubba Strickland, Ephraim Stone, Clem Vandergrift, Norris Gage,
-      Harlan Brock, Otto Greer, Jamal Winslow, Hollis Crane, Gordon Nash, Benny Cho,
-      Thaddeus Kane, Nikolai Varga, Javon Pruitt, Lars Dunham, Mitch Corrigan, August Rainier, Desmond Varley, Rashad Emery, Hugo Bastian, Dale Fontaine,
-      Malachi Rowe, Quentin Ash, Devin Ostrander, Cedric Hale, Jonas Reece`) },
-  mirage: { name: 'Laredo Mirage', city: 'Laredo', short: 'LAR', style: 'Trick plays, toughest rival', blurb: 'Decoys everywhere. Guess wrong and they score.',
-    deck: names(`Augustus Penhallow, Perry Nakai, Walt Kessling, Cassius Thorne, Ignacio Bell, Bubba Strickland, Ephraim Stone, Clem Vandergrift, Norris Gage,
-      Lucian Frost, Mateo Silvera, Silas Quill, Dex Romero, Benny Cho, Gordon Nash,
-      Barrett Knox, Lars Dunham, Leon Tupou, Mitch Corrigan, Skip Ferraro, Corey Vance-Hill, Jonah Tills, Emmett Rusk, Dale Fontaine, Arlo Lund,
-      Quentin Ash, Trey Lockhart, Amos Tilley, Devin Ostrander, Tyree Combs`) },
-  sawyers: { name: 'Boise Sawyers', city: 'Boise', short: 'BOI', style: 'Big blockers', blurb: 'You know the run is coming. Stopping it is the hard part.',
-    deck: names(`Simon Achebe, Cy Brannock, Teddy Voss, Boone Tarkington, Perrin Oakes, Bubba Strickland, Big Mike Szymko, Clem Vandergrift, Norris Gage,
-      Harlan Brock, Otto Greer, Hollis Crane, Silas Quill, Eli Stubbs, Gordon Nash,
-      Moses Ironwood, Barrett Knox, Javon Pruitt, Dutch Kowalczyk, Mitch Corrigan, Rafe Castellano, Jonah Tills, Curtis Bly, Nate Okonjo, Wes Garrity,
-      Kip Renner, Cedric Hale, Percy Langdon, Andre Mott, Luther Sayles`) },
-  riptide: { name: 'Tacoma Riptide', city: 'Tacoma', short: 'TAC', style: 'Takeaways', blurb: 'Throw deep at your own risk.',
-    deck: names(`Wendell Okafor-Lane, Perry Nakai, Lyle Amstutz, Ignacio Bell, Deuce Fairweather, Grady Tull, Ephraim Stone, Otis Bramble, Fitz Moreau,
-      Jet Valentine, Jamal Winslow, Dex Romero, Silas Quill, Theo Banks-Ivey, Benny Cho,
-      Nikolai Varga, Lars Dunham, Leon Tupou, Barrett Knox, Ike Mendel, Solomon Crowe, Rafe Castellano, Colin Whitaker, Corey Vance-Hill, Pat Oduya,
-      Isaiah Nightingale, Quentin Ash, Amos Tilley, Donovan Ames, Jonas Reece`) },
-  furies: { name: 'Macon Furies', city: 'Macon', short: 'MAC', style: 'Late-game', blurb: 'Build a lead early. They own the 4th quarter.',
-    deck: names(`Dash Montclair, Perry Nakai, Walt Kessling, Milo Bassett, Perrin Oakes, Lamar Pyle, Gus Halvorsen, Otis Bramble, Dell Rucker,
-      Quincy Adebayo-Reed, Roman Achterberg, Marv Delacroix, Tobias Finch, Otto Greer, Cal Dunphy,
-      Thaddeus Kane, Dutch Kowalczyk, Reggie Slade, Mitch Corrigan, Hank Umber, Nate Okonjo, Emmett Rusk, Curtis Bly, Dale Fontaine, Arlo Lund,
-      Donovan Ames, Zeke Purcell, Devin Ostrander, Tyree Combs, Vince Tallow`) },
+/* The two decks a new club can start with. */
+const STARTERS = {
+  anvils: { style: 'Run-first', blurb: 'Pound the run, then burn them with play action.', deck: anvils },
+  comets: { style: 'Pass-first', blurb: 'Spread them out, then change the play at the line.', deck: comets },
 };
 
-const out = { ABILITIES, TIERS, CARDS, TEAMS };
+const out = { ABILITIES, TIERS, CARDS, STARTERS, slug };
 if (typeof module !== 'undefined' && module.exports) module.exports = out; else root.HC_CARDS = out;
 })(this);

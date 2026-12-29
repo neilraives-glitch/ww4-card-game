@@ -4,7 +4,8 @@
 'use strict';
 const HC = typeof require === 'function' ? require('./engine.js') : root.HC;
 const HS = typeof require === 'function' ? require('./season.js') : root.HS;
-const { CARDS, TEAMS, SLOTS, isOff } = HC;
+const { renameTeams } = typeof require === 'function' ? require('./teams.js') : root.HC_TEAMS;
+const { CARDS, STARTERS, TEAMS, SLOTS, isOff } = HC;
 
 const PRICE = { role: 50, starter: 100, star: 300, superstar: 600 };
 /* Plain cards cost half as much as ones with an ability. */
@@ -13,10 +14,10 @@ const PAY = { win: 100, tie: 75, loss: 50, firstWin: 100 };
 /* Paid once, when your season ends. */
 const SEASON_PAY = { champion: 600, 'runner-up': 300, semifinal: 150, missed: 50 };
 const FINISH = { champion: 'League champions', 'runner-up': 'Lost in the final', semifinal: 'Lost in the semifinal', missed: 'Missed the playoffs' };
-const FIRST_FOUR = ['anvils', 'comets', 'foghorns', 'mirage'];
 const LIMIT = { superstar: 2, star: 5 };
 const MAX_DECKS = 5;
 
+/* club: { team } for one of the 24 teams, or { name, color } for your own. */
 /* Goals read the running totals in profile.stats. */
 const GOALS = [
   { id: 'first-win',  text: 'Win a game',                         need: 1,  get: s => s.wins,           card: 'kit-sorensen' },
@@ -25,7 +26,7 @@ const GOALS = [
   { id: 'air',        text: 'Score 3 deep touchdowns',            need: 3,  get: s => s.deepTd,         card: 'rocco-delmonte' },
   { id: 'stops',      text: 'Stop 15 drives',                     need: 15, get: s => s.stops,          card: 'malachi-rowe' },
   { id: 'blowout',    text: 'Win a game by 10 or more',           need: 1,  get: s => s.blowouts,       card: 'desmond-varley' },
-  { id: 'rivals',     text: 'Beat Dayton, Reno, Duluth and Laredo',need: 4,  get: s => FIRST_FOUR.filter(t => s.beaten[t]).length, card: 'august-rainier' },
+  { id: 'rivals',     text: 'Beat 6 different teams',            need: 6,  get: s => Object.keys(s.beaten).length, card: 'august-rainier' },
   { id: 'ten-wins',   text: 'Win 10 games',                       need: 10, get: s => s.wins,           card: 'augustus-penhallow' },
   { id: 'playoffs',   text: 'Make the playoffs',                  need: 1,  get: s => s.playoffs,       card: 'dominic-shaw' },
   { id: 'title',      text: 'Win a championship',                 need: 1,  get: s => s.titles,         card: 'jericho-vance' },
@@ -35,8 +36,8 @@ const goalFor = id => GOALS.find(g => g.card === id);
 
 const emptyStats = () => ({ games: 0, wins: 0, td: 0, runTd: 0, deepTd: 0, stops: 0, blowouts: 0, playoffs: 0, titles: 0, perfect: 0, beaten: {} });
 function newProfile(starter, club) {
-  const cards = TEAMS[starter].deck.slice();
-  return { v: 1, rev: 1, club, coins: 0, owned: cards, decks: [{ name: 'Starter deck', cards: cards.slice() }], deck: 0, stats: emptyStats(), goals: [], season: null, history: [] };
+  const cards = STARTERS[starter].deck.slice();
+  return { v: 1, rev: 1, club, coins: 0, owned: cards, decks: [{ name: 'Starter deck', cards: cards.slice() }], deck: 0, stats: emptyStats(), goals: [], season: null, history: [], met: [] };
 }
 /* Accept whatever was saved, dropping anything this version doesn't know. */
 function load(p) {
@@ -46,12 +47,13 @@ function load(p) {
   const decks = p.decks.filter(d => d && Array.isArray(d.cards)).slice(0, MAX_DECKS)
     .map(d => ({ name: String(d.name || 'Deck').slice(0, 24), cards: uniq(d.cards).filter(id => owned.includes(id)) }));
   if (!owned.length || !decks.length) return null;
-  const club = p.club || {}, stats = { ...emptyStats(), ...(p.stats || {}) };
-  stats.beaten = { ...(stats.beaten || {}) };
-  return { v: 1, rev: +p.rev || 1, club: { name: String(club.name || 'Home team').slice(0, 18), color: String(club.color || 'teal') }, coins: Math.max(0, Math.floor(+p.coins || 0)),
+  const club = p.club || {}, stats = { ...emptyStats(), ...(renameTeams(p.stats) || {}) };
+  stats.beaten = Object.fromEntries(Object.entries(stats.beaten || {}).filter(([k]) => Object.hasOwn(TEAMS, k)));
+  return { v: 1, rev: +p.rev || 1, club: { team: Object.hasOwn(TEAMS, club.team) ? club.team : null, name: String(club.name || 'Home team').slice(0, 18), color: String(club.color || 'teal') }, coins: Math.max(0, Math.floor(+p.coins || 0)),
     owned, decks, deck: Math.min(Math.max(0, p.deck | 0), decks.length - 1), stats, goals: (p.goals || []).filter(id => GOALS.some(g => g.id === id)),
-    season: p.season ? HS.load(p.season) : null,
-    history: (Array.isArray(p.history) ? p.history : []).filter(h => h && FINISH[h.finish] && HS.CLUBS.includes(h.champion)).slice(-50)
+    season: p.season ? HS.load(renameTeams(p.season)) : null,
+    met: (Array.isArray(p.met) ? p.met : []).filter(t => Object.hasOwn(TEAMS, t)),
+    history: (Array.isArray(p.history) ? renameTeams(p.history) : []).filter(h => h && FINISH[h.finish] && HS.isClub(h.champion)).slice(-50)
       .map(h => ({ n: h.n | 0, w: h.w | 0, l: h.l | 0, t: h.t | 0, finish: h.finish, champion: h.champion })) };
 }
 
@@ -112,7 +114,7 @@ function finishGame(p, game, extra = []) {
   if (won) {
     s.wins++;
     if (a - b >= 10) s.blowouts++;
-    if (!s.beaten[game.rival]) lines.push([`First win over ${TEAMS[game.rival].city}`, PAY.firstWin]);
+    if (!s.beaten[game.rival]) lines.push([`First win over the ${TEAMS[game.rival].nick}`, PAY.firstWin]);
     s.beaten[game.rival] = (s.beaten[game.rival] || 0) + 1;
   }
   for (const d of game.drives) {
@@ -132,9 +134,15 @@ function payOut(p, lines) {
 /* ── seasons ── */
 function startSeason(p, rng) {
   if (p.season && p.season.stage !== 'done') return false;
-  p.season = HS.newSeason(p.history.length + 1, rng);
+  const n = p.history.length + 1, rivals = HS.pickRivals(n, p.club.team, p.met, rng);
+  p.season = HS.newSeason(n, rivals);
+  // Once most teams have come around, start the rotation over.
+  p.met = p.met.filter(t => !rivals.includes(t)).concat(rivals);
+  if (p.met.length > 17) p.met = rivals.slice();
   return true;
 }
+/* You can't become a team that is in the season you're playing. */
+const teamBusy = (p, id) => !!p.season && p.season.stage !== 'done' && HS.clubsOf(p.season).includes(id);
 /* Which season game a match was started for, so it can only count once. */
 const seasonKey = p => { const g = p.season && HS.nextGame(p.season); return g ? `${p.season.n}-${g.week}` : null; };
 /* Finish a season game. `game` as for finishGame, or null for a forfeit. */
@@ -153,6 +161,6 @@ function finishSeasonGame(p, game, sim) {
   return { ...(game ? finishGame(p, game, extra) : payOut(p, extra)), others: step.others, finish: step.finish || null };
 }
 
-const out = { SEASON_PAY, FINISH, startSeason, seasonKey, finishSeasonGame, price, PAY, LIMIT, MAX_DECKS, GOALS, POS_NAME, goalFor, newProfile, load, tally, problems, blocked, autofill, canBuy, buy, finishGame };
+const out = { SEASON_PAY, FINISH, startSeason, teamBusy, seasonKey, finishSeasonGame, price, PAY, LIMIT, MAX_DECKS, GOALS, POS_NAME, goalFor, newProfile, load, tally, problems, blocked, autofill, canBuy, buy, finishGame };
 if (typeof module !== 'undefined' && module.exports) module.exports = out; else root.HP = out;
 })(this);

@@ -4,3 +4,6 @@ Thumbs.db
 node_modules/
 .netlify/
 .claude/
+
+# Team logos belong to their owners; this repository is public. See hard-count/tools/logos.py
+hard-count/logos/

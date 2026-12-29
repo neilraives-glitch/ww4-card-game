@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hard Count</title>
-<meta name="claude:search" content="Hard Count, a football card collecting and deck building game for one player against seven bot rivals. Collect 103 players with coins and goals, build a 30-card deck, play a seven-game season with standings, a playoff bracket and a championship. In each game you spend payroll and secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
+<meta name="claude:search" content="Hard Count, a football card collecting and deck building game for one player against 23 bot teams from the USFL, XFL and UFL. Pick your team, collect 103 players with coins and goals, build a 30-card deck, play a seven-game season with standings, a playoff bracket and a championship. In each game you spend payroll and secretly choose which matchup to attack and defend each quarter. No dice or random packs. Painted green football field with trading-card players.">
 <meta name="theme-color" content="#0b3a22">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:light;
   --turf:#1d7a43;--turf2:#1a713d;--deep:#0b3a22;--chalk:#fbfaf2;--ink:#14231a;--line:#ffd91c;
-  --anvils:#cf3f22;--comets:#4a3bc4;--foghorns:#1f5f8b;--mirage:#a8206a;--sawyers:#8a5a00;--riptide:#4d5b66;--furies:#7d1f2f;
-  --teal:#0d7377;--navy:#1f2f73;--brown:#7a4a1d;--black:#33383a;
+  --anvils:#cf3f22;--comets:#4a3bc4;
   --role:#fbfaf2;--starter:#a9d6f7;--star:#ff9fc2;--superstar:#14231a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -25,14 +24,14 @@ h1,h2,h3,p{margin:0}
 
 /* scoreboard */
 .score{display:grid;grid-template-columns:1fr auto 1fr;flex:none;padding-top:env(safe-area-inset-top);background:var(--deep)}
-.club{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;height:52px}
+.club{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 9px;height:54px}
 .club.r{flex-direction:row-reverse}
 .club b{font-size:32px;font-weight:900;font-stretch:88%;line-height:1;font-variant-numeric:tabular-nums}
-.club span{font-weight:700;font-stretch:78%;font-size:16px;line-height:1.1}
+.club>div>span:last-child{font-weight:700;font-stretch:78%;font-size:16px;line-height:1.1}
 .club small{display:block;font-size:13px;font-weight:500}
-.r span{text-align:right}
-.anvils{background:var(--anvils)}.comets{background:var(--comets)}.foghorns{background:var(--foghorns)}.mirage{background:var(--mirage)}.sawyers{background:var(--sawyers)}.riptide{background:var(--riptide)}.furies{background:var(--furies)}
-.teal{background:var(--teal)}.navy{background:var(--navy)}.brown{background:var(--brown)}.black{background:var(--black)}
+.club>div{display:flex;align-items:center;gap:7px;--s:34px}.club.r>div{flex-direction:row-reverse}.club.r span{text-align:right}
+@media(max-width:374px){.club .em{display:none}}
+.anvils{background:var(--anvils)}.comets{background:var(--comets)}
 .qtr{display:grid;place-content:center;text-align:center;padding:0 12px;font-weight:600;font-stretch:84%;font-size:14px;line-height:1.15}
 .qtr b{font-size:20px;font-weight:900}
 
@@ -177,21 +176,39 @@ dialog ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .swatch [aria-pressed=true]{outline:4px solid var(--line)}
 .pay p{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
 .pay p.sum{font-weight:900;font-size:20px;border-top:2px solid var(--ink);padding-top:8px}
+/* team marks: a white chip with the emblem, or initials when there is no file */
+.em{flex:none;display:inline-grid;place-items:center;width:var(--s,28px);height:var(--s,28px);border-radius:6px;background:var(--chalk);padding:2px;overflow:hidden;vertical-align:middle}
+.em img{width:100%;height:100%;object-fit:contain;display:block}
+.em.txt{background:var(--c);color:#fff;font-weight:800;font-stretch:70%;font-size:calc(var(--s,28px)*.42);line-height:1;box-shadow:inset 0 0 0 2px var(--chalk)}
+.nm{display:flex;align-items:center;gap:8px}.nm>span:last-child{overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid button{aspect-ratio:1;border-radius:10px;background:var(--chalk);color:var(--ink);padding:9px;display:grid;place-items:center;font-weight:800;font-stretch:76%;font-size:17px;line-height:1.05;text-align:center}
+.grid img{width:100%;height:100%;object-fit:contain}
+.grid button:disabled{background:#c9d3bf;font-size:14px;font-weight:600}
+.grid button:disabled .lg{display:none}
+.grid [aria-pressed=true]{outline:4px solid var(--line);outline-offset:-1px}
+.lg{width:100%;height:100%;display:grid;place-items:center;min-height:0}
+.big{background:var(--chalk);color:var(--ink);border-radius:8px;height:150px;padding:10px;display:grid;place-items:center;font-weight:900;font-size:28px;font-stretch:78%;text-align:center}
+.big img{max-width:100%;height:130px;object-fit:contain}
+.opp{border-radius:9px;padding:8px 12px 8px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;--s:60px}
+.opp strong{display:block;font-size:19px;font-weight:900;font-stretch:80%;line-height:1.1}
+.opp small{font-size:14px;font-weight:600;line-height:1.25;display:block}
+.club-top button{display:flex;align-items:center;gap:11px;text-align:left;min-height:48px;--s:48px}
+
 /* season */
 .next{border-radius:10px;padding:14px;display:grid;gap:10px;box-shadow:0 4px 0 #0004}
 .next strong{display:block;font-size:27px;font-weight:900;font-stretch:84%;line-height:1.05}
 .next p{font-size:15px}
 .tbl{width:100%;border-collapse:collapse;background:var(--deep);border-radius:9px;overflow:hidden;font-size:16px;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{padding:9px 6px;text-align:right;font-weight:600;font-stretch:84%}
+.tbl th,.tbl td{padding:6px 5px;text-align:right;font-weight:600;font-stretch:84%}
 .tbl th{font-size:14px}
 .tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
 .tbl td:first-child,.tbl th:first-child{padding-left:10px;width:30px;text-align:left}.tbl td:last-child,.tbl th:last-child{padding-right:12px}
 .tbl .me{background:var(--chalk);color:var(--ink)}.tbl .me td{font-weight:800}
 .tbl .cut td{border-bottom:4px solid var(--line)}
-.dot{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px var(--chalk)}
 .games{display:grid;gap:4px}
 .g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--deep);border-radius:7px;padding:8px 10px;font-size:15px;font-weight:600;font-stretch:84%}
-.g span:last-child{text-align:right}.g b{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.g>div:last-child{flex-direction:row-reverse;text-align:right}.g b{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
 .g .won{font-weight:900}
 .brk{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center}
 .brk .col{display:grid;gap:18px}
@@ -212,6 +229,7 @@ details summary{font-weight:800;font-size:17px;min-height:44px;display:flex;alig
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <script src="cards.js"></script>
+<script src="teams.js"></script>
 <script src="engine.js"></script>
 <script src="season.js"></script>
 <script src="profile.js"></script>
@@ -231,11 +249,12 @@ const ord = q => ['', '1st quarter', '2nd quarter', '3rd quarter', '4th quarter'
 const tag = q => q < 5 ? q : q === 5 ? 'OT' : 'OT' + (q - 4);
 const TOTAL = Object.keys(CARDS).length;
 const POS = { QB: 'Quarterback', RB: 'Running back', OL: 'Offensive line', REC: 'Receiver', DL: 'Defensive line', LB: 'Linebacker', DB: 'Defensive back' };
-const COLORS = { teal: 'Teal', navy: 'Navy', brown: 'Brown', black: 'Black' };
+const COLORS = { teal: ['Teal', '#0d7377'], navy: ['Navy', '#1f2f73'], brown: ['Brown', '#7a4a1d'], black: ['Black', '#33383a'] };
 const ORDER = ['QB', 'RB', 'OL', 'REC', 'DL', 'LB', 'DB'];
 
 /* S is plain JSON, so a game survives the phone dropping the tab. */
-let S = read(KEY) || { sound: true };
+const { RANKS, LEVELS, renameTeams } = HC_TEAMS;
+let S = renameTeams(read(KEY)) || { sound: true };
 if (!S.phase || S.phase === 'home') S = { phase: 'hub', sound: S.sound !== false };
 let P = HP.load(read(CLUB_KEY));
 
@@ -320,12 +339,24 @@ function endGame() {
   }
 }
 const simGame = (a, b, playoff) => HC.autoplay(a, b, Math.random, playoff);
-/* Name, short name and color for either sideline. */
-function clubOf(s) {
-  if (s.team !== 'me') return { ...TEAMS[s.team], cls: s.team };
-  const n = P ? P.club.name : 'Home team';
-  return { name: esc(n), city: esc(n), short: esc(n.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase()), cls: P && COLORS[P.club.color] ? P.club.color : 'teal' };
+/* Look of any side: 'me' is the player's club, anything else is one of the 24. */
+function look(id) {
+  const t = TEAMS[id === 'me' ? P && P.club.team : id];
+  if (t) return t;
+  const c = P ? P.club : { name: 'Home team', color: 'teal' }, n = esc(c.name);
+  return { id: null, name: n, city: n, nick: n, short: esc(c.name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase()) || 'ME', color: (COLORS[c.color] || COLORS.teal)[1] };
 }
+const clubOf = s => look(s.team), bg = t => `style="background:${t.color}"`;
+/* Logos may be missing (they are not in the public repository): show initials. */
+const noArt = new Set();
+const chip = t => { const f = `logos/${t.id}-mark.webp`;
+  return !t.id || noArt.has(f) ? `<span class="em txt" style="--c:${t.color}" aria-hidden="true">${t.short}</span>` : `<span class="em" aria-hidden="true"><img src="${f}" alt="" data-short="${t.short}" data-c="${t.color}"></span>`; };
+const logo = t => { const f = `logos/${t.id}.webp`; return !t.id || noArt.has(f) ? t.name : `<img src="${f}" alt="${t.name}">`; };
+document.addEventListener('error', e => { const i = e.target;
+  if (!i || i.tagName !== 'IMG') return;
+  noArt.add(i.getAttribute('src'));
+  if (i.dataset.short) { const p = i.parentNode; p.classList.add('txt'); p.style.setProperty('--c', i.dataset.c); p.textContent = i.dataset.short; } else i.replaceWith(i.alt);
+}, true);
 function beginSigning() {
   S.seenMe = HC.snapshot(me()); S.seenBot = HC.snapshot(bot());
   S.undo = []; S.sel = null; S.tab = 'me'; S.phase = 'sign';
@@ -367,7 +398,7 @@ function nextStep() {
 const shownScore = i => S.g.sides[i].score - (S.phase === 'drive' && S.step === 0 && i === 1 ? S.drives[1].points : 0);
 function scoreboard() {
   const club = (i, cls) => { const t = clubOf(S.g.sides[i]);
-    return `<div class="club ${t.cls} ${cls}"><span>${t.city}<small>${i ? 'Bot' : 'You'}</small></span><b>${shownScore(i)}</b></div>`; };
+    return `<div class="club ${cls}" ${bg(t)}><div>${chip(t)}<span>${t.nick}<small>${i ? 'Bot' : 'You'}</small></span></div><b>${shownScore(i)}</b></div>`; };
   return `<header class="score">${club(0, '')}<button class="qtr" id="menu" data-act="menu" aria-label="${ord(S.g.quarter)}. Open menu"><b>${S.g.quarter > 4 ? tag(S.g.quarter) : 'Q' + S.g.quarter}</b><span aria-hidden="true">Menu</span></button>${club(1, 'r')}</header>`;
 }
 function tile(s, slot, own, cls = '') {
@@ -432,7 +463,7 @@ const views = {
     const by = r.margin > 0 ? `Won by ${r.margin}` : r.margin < 0 ? `Lost by ${-r.margin}` : 'A tie goes to the defense';
     const last = !mine && HC.isOver(S.g);
     return scoreboard() + `<div class="field"><div class="drive"><h2>${mine ? 'Your' : 'Their'} ball: ${LANE_NAME[r.lane].toLowerCase()}. ${guess}</h2>${!mine && S.botSwitched ? '<p>They called an audible and switched to this at the line.</p>' : ''}
-      <div class="strip" role="img" aria-label="${by}"><div class="ez ${clubOf(S.g.sides[1 - i]).cls}"><span>${clubOf(S.g.sides[1 - i]).short}</span></div><div class="mk" style="left:38%"><em>Even</em></div><div class="mk td" style="left:80%"></div>
+      <div class="strip" role="img" aria-label="${by}"><div class="ez" ${bg(clubOf(S.g.sides[1 - i]))}><span>${clubOf(S.g.sides[1 - i]).short}</span></div><div class="mk" style="left:38%"><em>Even</em></div><div class="mk td" style="left:80%"></div>
       <svg class="ball" key="${i}" style="left:${pct}%" viewBox="0 0 38 24" aria-hidden="true"><path d="M1 12Q19-10 37 12 19 34 1 12Z" fill="#8a4a20" stroke="#fbfaf2" stroke-width="2"/><path d="M12 12h14M15 9v6M19 9v6M23 9v6" stroke="#fbfaf2" stroke-width="2"/></svg></div>
       <div aria-live="polite"><div class="res">${RESULT[r.result]}${r.points ? ' +' + r.points : ''}</div><p>${by}. ${note}${r.result === 'turnover' && S.g.quarter < 4 ? ` ${mine ? 'They get' : 'You get'} +3 on the next drive.` : ''}</p></div>
       <div class="why"><div><h3>Offense<b>${r.offTotal}</b></h3>${list(r.off)}</div><div><h3>Defense<b>${r.defTotal}</b></h3>${list(r.def)}</div></div></div></div>
@@ -460,27 +491,34 @@ const HOW = `<ol><li>You get $6M each quarter. Sign players to replace your walk
 function cardRow(c, extra, action, cls = '') {
   return `<div class="cr ${cls}"><div class="pw ${c.tier}">${c.power}<small>$${c.cost}M</small></div><div><strong>${c.name}</strong><p>${extra ? `<b>${extra}</b><br>` : ''}${c.label}. ${c.ability ? `${ABILITIES[c.ability].name}: ${ABILITIES[c.ability].text}` : `${TIERS[c.tier].name}, no ability.`}</p></div>${action}</div>`;
 }
+/* Used to found a club and to change teams later. */
+function teamGrid(chosen, act) {
+  return `<div class="grid" role="group" aria-label="Teams">${Object.values(TEAMS).sort((a, b) => a.name.localeCompare(b.name)).map(t => { const busy = P && t.id !== P.club.team && HP.teamBusy(P, t.id);
+    return `<button id="pick-${t.id}" data-act="${act}" data-k="${t.id}" aria-pressed="${chosen === t.id}" ${busy ? 'disabled' : ''}>${busy ? `${t.name} are in your season` : `<span class="lg">${logo(t)}</span>`}</button>`; }).join('')}</div>`;
+}
+const ownClub = f => `<div class="box"><label for="club-name"><strong>Name your club</strong></label><input class="field-in" id="club-name" maxlength="18" autocomplete="off" value="${esc(f.name)}">
+  <strong id="col-l">Color</strong><div class="swatch" role="group" aria-labelledby="col-l">${Object.entries(COLORS).map(([k, [n, c]]) => `<button style="background:${c}" id="col-${k}" data-act="color" data-k="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div></div>`;
 function setup() {
-  const f = S.form || (S.form = { name: 'Home team', color: 'teal' });
-  return `<div class="home"><h1><span>Hard</span><span>Count</span></h1><p>Collect players, build a deck, then outguess the other sideline.</p>
-    <div class="box"><label for="club-name"><strong>Name your club</strong></label><input class="field-in" id="club-name" maxlength="18" autocomplete="off" value="${esc(f.name)}">
-      <strong id="col-l">Color</strong><div class="swatch" role="group" aria-labelledby="col-l">${Object.entries(COLORS).map(([k, n]) => `<button class="${k}" id="col-${k}" data-act="color" data-k="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div></div>
-    <div class="pick"><h2>Pick your first 30 players</h2>${['anvils', 'comets'].map(k => `<button class="team ${k}" id="team-${k}" data-act="found" data-k="${k}"><strong>${TEAMS[k].style}</strong><span>${TEAMS[k].blurb}</span></button>`).join('')}<p>You can collect the other 30 later.</p></div>
+  const f = S.form = { team: null, name: 'Home team', color: 'teal', ...S.form }, t = TEAMS[f.team];
+  if (!f.team) return `<div class="home"><h1><span>Hard</span><span>Count</span></h1><p>Collect players, build a deck, then outguess the other sideline.</p><h2>Pick your team</h2>${teamGrid(null, 'formTeam')}<button class="alt" style="background:var(--chalk);color:var(--ink)" id="own" data-act="formTeam" data-k="own">Create your own club instead</button></div>`;
+  return `<div class="home">${t ? `<div class="big" style="flex:none">${logo(t)}</div>` : ownClub(f)}<button class="alt" style="flex:none;background:var(--chalk);color:var(--ink)" id="reteam" data-act="formTeam" data-k="">Choose a different team</button>
+    <div class="pick"><h2>Pick your first 30 players</h2>${Object.entries(HC.STARTERS).map(([k, x]) => `<button class="team ${k}" id="team-${k}" data-act="found" data-k="${k}"><strong>${x.style}</strong><span>${x.blurb}</span></button>`).join('')}<p>You can collect the other 30 later.</p></div>
     <div><h2>How a quarter works</h2><br>${HOW}</div></div>`;
 }
 const POS_ORDER = [['QB', 'Quarterbacks'], ['RB', 'Running backs'], ['OL', 'Offensive line'], ['REC', 'Receivers'], ['DL', 'Defensive line'], ['LB', 'Linebackers'], ['DB', 'Defensive backs']];
 const nth = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
-const cname = c => clubOf({ team: c }).city;
-const dot = c => `<i class="dot ${clubOf({ team: c }).cls}"></i>`;
+const cname = c => look(c).name;
+const tagged = c => `<span class="nm">${chip(look(c))}<span>${look(c).name}</span></span>`;
 function gameRow({ clubs: [a, b], score: [x, y] }) {
-  return `<div class="g"><span class="${x > y ? 'won' : ''}">${dot(a)}${cname(a)}</span><b>${x} - ${y}</b><span class="${y > x ? 'won' : ''}">${cname(b)}</span></div>`;
+  const side = (c, won) => `<div class="nm ${won ? 'won' : ''}">${chip(look(c))}<span>${look(c).nick}</span></div>`;
+  return `<div class="g">${side(a, x > y)}<b>${x} - ${y}</b>${side(b, y > x)}</div>`;
 }
 function table(s) {
-  return `<table class="tbl"><thead><tr><th scope="col" aria-label="Place"></th><th scope="col">Club</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">Diff</th></tr></thead><tbody>${HS.standings(s).map((r, i) => `<tr class="${r.club === 'me' ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td>${i + 1}</td><td>${dot(r.club)}${cname(r.club)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.pf > r.pa ? '+' : ''}${r.pf - r.pa}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="tbl"><thead><tr><th scope="col" aria-label="Place"></th><th scope="col">Club</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">Diff</th></tr></thead><tbody>${HS.standings(s).map((r, i) => `<tr class="${r.club === 'me' ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td>${i + 1}</td><td>${tagged(r.club)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.pf > r.pa ? '+' : ''}${r.pf - r.pa}</td></tr>`).join('')}</tbody></table>`;
 }
 function bracket(s) {
   const box = g => { const w = g && g.score && HS.winner(g);
-    return `<div class="m">${[0, 1].map(i => { const c = g && g.clubs[i]; return `<div class="${c && c === w ? 'w' : ''}"><span>${c ? `${s.seeds.indexOf(c) + 1}. ${cname(c)}` : 'To be decided'}</span>${g && g.score ? `<b>${g.score[i]}</b>` : ''}</div>`; }).join('')}</div>`; };
+    return `<div class="m">${[0, 1].map(i => { const c = g && g.clubs[i]; return `<div class="${c && c === w ? 'w' : ''}"><span class="nm">${c ? `${chip(look(c))}<span>${look(c).nick}</span>` : '<span>To be decided</span>'}</span>${g && g.score ? `<b>${g.score[i]}</b>` : ''}</div>`; }).join('')}</div>`; };
   return `<div class="brk"><div class="col"><h3 style="margin:0"><span>Semifinals</span></h3>${s.semis.map(box).join('')}</div><svg viewBox="0 0 26 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 65H13V165H0M13 115H26" fill="none" stroke="#fbfaf2" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="col"><h3 style="margin:0"><span>Final</span></h3>${box(s.final)}</div></div>`;
 }
 const saved = () => `<p role="status">${{ account: 'Your club is saved to your account.', loading: 'Connecting to your saved club.', device: 'Your club is saved on this device only.' }[cloud.state]}</p>`;
@@ -488,28 +526,32 @@ const deckLine = () => { const d = P.decks[P.deck], bad = HP.problems(d.cards);
   return `<div class="box"><div class="row"><div><strong>${esc(d.name)}</strong><p>${bad.length ? esc(bad.join('. ')) + '.' : 'Ready to play.'}</p></div><button class="sm ${bad.length ? 'y' : ''}" id="go-deck" data-act="hub" data-k="deck">${bad.length ? 'Fix deck' : 'Edit deck'}</button></div></div>`; };
 const byPower = (a, b) => b.power - a.power || !!b.ability - !!a.ability || a.name.localeCompare(b.name);
 const hubTabs = {
+  team() {
+    const own = S.form && S.form.team === 'own';
+    return `<h2>Change your team</h2><p>Your players, coins and season stay with you.</p>${own ? `${ownClub(S.form)}<button class="go" id="own-save" data-act="ownSave">Use this club</button>` : `<button class="alt" style="background:var(--chalk);color:var(--ink)" id="own" data-act="formTeam" data-k="own">Create your own club</button>`}${teamGrid(P.club.team, 'setTeam')}`;
+  },
   season() {
     const s = P.season, g = s && HS.nextGame(s), past = P.history.slice().reverse();
-    const history = past.length ? `<section><h3><span>Past seasons</span><span>${P.stats.titles} ${P.stats.titles === 1 ? 'title' : 'titles'}</span></h3><div class="games">${past.map(h => `<div class="g" style="grid-template-columns:auto minmax(0,1fr) auto"><b>${h.n}</b><span style="text-align:left">${HP.FINISH[h.finish]}</span><span>${h.w}-${h.l}-${h.t}</span></div>`).join('')}</div></section>` : '';
+    const history = past.length ? `<section><h3><span>Past seasons</span><span>${P.stats.titles} ${P.stats.titles === 1 ? 'title' : 'titles'}</span></h3><div class="games">${past.map(h => `<div class="g" style="grid-template-columns:auto minmax(0,1fr) auto"><b>${h.n}</b><span>${HP.FINISH[h.finish]}</span><span>${h.w}-${h.l}-${h.t}</span></div>`).join('')}</div></section>` : '';
     const pay = HP.SEASON_PAY, payouts = `<div class="box pay"><strong>Season payouts</strong>${[['Win the title', 'champion'], ['Lose the final', 'runner-up'], ['Lose the semifinal', 'semifinal'], ['Miss the playoffs', 'missed']].map(([t, k]) => `<p><span>${t}</span><span>+${pay[k]}</span></p>`).join('')}</div>`;
     const begin = n => `<button class="go" id="begin" data-act="begin">Start season ${n}</button>`;
-    if (!s) return `<h2>Eight clubs, one title</h2><p>Play all seven rivals once. The top four clubs make the playoffs, then it’s a semifinal and a final.</p>${begin(P.history.length + 1)}${payouts}<p>Every season game also pays its usual coins. You can change your deck between games.</p>${history}${saved()}`;
+    if (!s) return `<h2>Eight teams, one title</h2><p>Each season draws seven opponents from the 23 other teams, and they get tougher over your first three seasons. The top four make the playoffs, then it’s a semifinal and a final.</p>${begin(P.history.length + 1)}${payouts}<p>Every season game also pays its usual coins. You can change your deck between games.</p>${history}${saved()}`;
     if (!g) { const me = s.champion === 'me';
-      return `<h2 style="font-size:40px;font-stretch:74%">${me ? 'League champions!' : HP.FINISH[s.finish]}</h2><p>${me ? `${cname('me')} won season ${s.n}.` : `${cname(s.champion)} won season ${s.n}.`} Your new season has the same rivals in a new order.</p>${begin(P.history.length + 1)}${bracket(s)}<section><h3><span>Final standings</span></h3>${table(s)}</section>${history}${saved()}`; }
+      return `<h2 style="font-size:40px;font-stretch:74%">${me ? 'League champions!' : HP.FINISH[s.finish]}</h2><p>${me ? `${cname('me')} won season ${s.n}.` : `${cname(s.champion)} won season ${s.n}.`} Season ${P.history.length + 1} brings a different set of opponents${P.history.length < 3 ? ', with more contenders' : ''}.</p>${begin(P.history.length + 1)}${bracket(s)}<section><h3><span>Final standings</span></h3>${table(s)}</section>${history}${saved()}`; }
     const t = TEAMS[g.rival], where = { week: `Season ${s.n}, game ${g.week + 1} of ${HS.WEEKS}`, semi: `Season ${s.n} semifinal`, final: `Season ${s.n} championship` }[g.round];
     const row = HS.standings(s).find(x => x.club === g.rival);
     const mine = s.scores.map((w, i) => ({ clubs: s.weeks[i][0], score: w[0] })), league = s.scores.length ? s.weeks[s.scores.length - 1].map((c, i) => ({ clubs: c, score: s.scores[s.scores.length - 1][i] })).slice(1) : [];
-    return `<div class="next ${g.rival}"><div><p>${where}</p><strong>${t.name}</strong><p>${t.style}${s.scores.length ? `, ${row.w}-${row.l}-${row.t}` : ''}. ${t.blurb}</p></div><button class="go" id="kick" data-act="kick">${{ week: 'Play this game', semi: 'Play the semifinal', final: 'Play for the title' }[g.round]}</button>${g.playoff ? '<p>Lose and you’re out. Ties go to overtime until someone leads.</p>' : ''}</div>
+    return `<div class="next" ${bg(t)}><div class="big">${logo(t)}</div><div><p>${where}</p><strong>${t.name}</strong><p>${t.style}${s.scores.length ? `, ${row.w}-${row.l}-${row.t}` : ''}. ${g.playoff ? '' : LEVELS[t.level] + '. '}${t.blurb}</p></div><button class="go" id="kick" data-act="kick">${{ week: 'Play this game', semi: 'Play the semifinal', final: 'Play for the title' }[g.round]}</button>${g.playoff ? '<p>Lose and you’re out. Ties go to overtime until someone leads.</p>' : ''}</div>
       ${deckLine()}${s.stage !== 'regular' ? bracket(s) : ''}
       <section><h3><span>Standings</span><span>Top four make the playoffs</span></h3>${table(s)}</section>
       ${mine.length ? `<section><h3><span>Your results</span></h3><div class="games">${mine.map(gameRow).join('')}</div></section>` : ''}
       ${league.length ? `<section><h3><span>Around the league, week ${s.scores.length}</span></h3><div class="games">${league.map(gameRow).join('')}</div></section>` : ''}
-      ${s.stage === 'regular' ? `<section><h3><span>Still to play</span></h3><div class="games">${s.weeks.slice(s.scores.length).map((w, i) => `<div class="g" style="grid-template-columns:auto minmax(0,1fr)"><b>${s.scores.length + i + 1}</b><span style="text-align:left">${dot(w[0][1])}${TEAMS[w[0][1]].name}</span></div>`).join('')}</div></section>` : ''}${payouts}${history}${saved()}`;
+      ${s.stage === 'regular' ? `<section><h3><span>Still to play</span></h3><div class="games">${s.weeks.slice(s.scores.length).map((w, i) => `<div class="g" style="grid-template-columns:auto minmax(0,1fr)"><b>${s.scores.length + i + 1}</b>${tagged(w[0][1])}</div>`).join('')}</div></section>` : ''}${payouts}${history}${saved()}`;
   },
   play() {
     const st = P.stats;
     return `${deckLine()}
-      <div><h2>Play a friendly</h2><p>Pays coins and counts for goals, but not for your season.</p></div><div class="pick">${Object.entries(TEAMS).map(([k, t]) => `<button class="team ${k}" id="rival-${k}" data-act="play" data-k="${k}"><strong>${t.name}</strong><em>${t.style}</em><span>${t.blurb}</span><span class="rec">${st.beaten[k] ? `Beaten ${st.beaten[k]} ${st.beaten[k] === 1 ? 'time' : 'times'}` : `First win pays ${HP.PAY.firstWin} extra coins`}</span></button>`).join('')}</div>
+      <div><h2>Play a friendly</h2><p>Pays coins and counts for goals, but not for your season.</p></div>${[0, 1, 2].map(l => `<section><h3><span>${['Good first opponents', 'Tough', 'Contenders'][l]}</span></h3><div class="list">${RANKS.map(id => TEAMS[id]).filter(t => t.level === l && t.id !== P.club.team).map(t => `<button class="opp" ${bg(t)} id="rival-${t.id}" data-act="play" data-k="${t.id}">${chip(t)}<span><strong>${t.name}</strong><small>${t.style}. ${st.beaten[t.id] ? `Beaten ${st.beaten[t.id]} ${st.beaten[t.id] === 1 ? 'time' : 'times'}` : `First win pays +${HP.PAY.firstWin}`}</small></span></button>`).join('')}</div></section>`).join('')}
       <p>A win pays ${HP.PAY.win} coins, a tie ${HP.PAY.tie}, a loss ${HP.PAY.loss}. Record: ${st.wins} ${st.wins === 1 ? 'win' : 'wins'} in ${st.games} ${st.games === 1 ? 'game' : 'games'}.</p>
       <details><summary>How a quarter works</summary>${HOW}</details>
       ${saved()}`;
@@ -543,7 +585,7 @@ const hubTabs = {
 };
 function hub() {
   const k = hubTabs[S.hub] ? S.hub : 'season', t = HP.tally(P.decks[P.deck].cards);
-  return `<header class="club-top ${COLORS[P.club.color] ? P.club.color : 'teal'}"><div><h1>${esc(P.club.name)}</h1><p>${k === 'deck' ? `Offense ${t.off}/15, defense ${t.def}/15` : `${P.owned.length} of ${TOTAL} players`}</p></div><div class="coins"><b>${P.coins}</b>coins</div></header>
+  return `<header class="club-top" ${bg(look('me'))}><button id="my-team" data-act="hub" data-k="team" aria-label="${look('me').name}. Change team">${chip(look('me'))}<span><h1>${look('me').name}</h1><p>${k === 'deck' ? `Offense ${t.off}/15, defense ${t.def}/15` : `${P.owned.length} of ${TOTAL} players`}</p></span></button><div class="coins"><b>${P.coins}</b>coins</div></header>
     <div class="hub" id="hub-body">${hubTabs[k]()}</div>
     <nav class="nav" aria-label="Club">${[['season', 'Season'], ['play', 'Friendly'], ['deck', 'Deck'], ['players', 'Players'], ['goals', 'Goals']].map(([id, n]) => `<button id="nav-${id}" data-act="hub" data-k="${id}" ${k === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
 }
@@ -551,12 +593,13 @@ const tabTitle = () => S.tab === 'bot' ? (S.phase === 'calls' ? 'Their lineup' :
 
 let lastPhase = null;
 function render() {
-  const h = $('hand'), x = h ? h.scrollLeft : 0, where = S.phase + (S.phase === 'hub' ? S.hub || 'season' : ''), f = document.querySelector('.field,.hub,.home'), y = f && lastPhase === where ? f.scrollTop : 0, chips = [...document.querySelectorAll('.chips')].map(e => e.scrollLeft), focus = document.activeElement && document.activeElement.id;
+  const h = $('hand'), x = h ? h.scrollLeft : 0, where = S.phase + (S.phase === 'hub' ? (S.hub || 'season') + (P ? '' : S.form && S.form.team) : ''), f = document.querySelector('.field,.hub,.home'), y = f && lastPhase === where ? f.scrollTop : 0, chips = [...document.querySelectorAll('.chips')].map(e => e.scrollLeft), focus = document.activeElement && document.activeElement.id;
   app.innerHTML = views[S.phase]();
   if ($('hand')) $('hand').scrollLeft = x;
   const nf = document.querySelector('.field,.hub,.home'); if (nf) nf.scrollTop = y;
   if (lastPhase === where) document.querySelectorAll('.chips').forEach((e, i) => { e.scrollLeft = chips[i] || 0; });
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
+  if (lastPhase !== where) { const h = document.querySelector('.home,.hub'); if (h) h.scrollTop = 0; }
   lastPhase = where; write(KEY, S);
 }
 
@@ -582,7 +625,10 @@ const acts = {
   begin: () => { HP.startSeason(P); saveClub(); sfx.sign(); },
   kick: () => { const g = P.season && HS.nextGame(P.season); if (g) { sfx.sign(); start(g.rival, HP.seasonKey(P), g.round); } },
   color: d => { S.form.color = d.k; },
-  found: d => { P = HP.newProfile(d.k, { name: S.form.name.trim() || 'Home team', color: S.form.color }); saveClub(); toHub('season'); sfx.sign(); },
+  formTeam: d => { S.form = { name: P ? P.club.name : 'Home team', color: P ? P.club.color : 'teal', ...S.form, team: d.k || null }; },
+  setTeam: d => { if (HP.teamBusy(P, d.k)) return; P.club.team = d.k; saveClub(); sfx.sign(); S.form = null; S.hub = 'season'; },
+  ownSave: () => { P.club = { team: null, name: S.form.name.trim() || 'Home team', color: S.form.color }; saveClub(); S.form = null; S.hub = 'season'; },
+  found: d => { const f = S.form; P = HP.newProfile(d.k, { team: TEAMS[f.team] ? f.team : null, name: f.name.trim() || 'Home team', color: f.color }); saveClub(); toHub('season'); sfx.sign(); },
   hub: d => { dlg.close(); S.hub = d.k; }, side: d => { S.side = d.k; }, pos: d => { S.pos = d.k; }, show: d => { S.show = d.k; },
   useDeck: d => { P.deck = +d.i; saveClub(); },
   newDeck: () => { P.decks.push({ name: 'Deck ' + (P.decks.length + 1), cards: [] }); P.deck = P.decks.length - 1; saveClub(); },

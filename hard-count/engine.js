@@ -1,13 +1,14 @@
 /* Hard Count — rules engine. No DOM, no dice.
    The only randomness is shuffling the two decks, plus the bot varying its own
    secret calls so it can't be memorised. Loaded as a classic script by
-   index.html (after cards.js) and via require() by the tests. */
+   index.html (after cards.js and teams.js) and via require() by the tests. */
 (function (root) {
 'use strict';
 
 const LANES = ['run', 'short', 'deep'];
 const LANE_NAME = { run: 'Run', short: 'Short pass', deep: 'Deep pass' };
-const { ABILITIES, TIERS, CARDS, TEAMS } = typeof require === 'function' ? require('./cards.js') : root.HC_CARDS;
+const { ABILITIES, TIERS, CARDS, STARTERS } = typeof require === 'function' ? require('./cards.js') : root.HC_CARDS;
+const { TEAMS } = typeof require === 'function' ? require('./teams.js') : root.HC_TEAMS;
 const PAYROLL = 6, KEY_BONUS = 6, OPENING_DRAW = 4, QUARTER_DRAW = 3;
 /* Playoff games keep going while tied, up to here. */
 const LAST_PLAYOFF_QUARTER = 12;
@@ -20,9 +21,9 @@ const DEF_SLOTS = { run: SLOTS.DL, short: SLOTS.LB, deep: SLOTS.DB };
 const POINTS = { td: 7, fg: 3, stop: 0, turnover: 0 };
 
 const isOff = c => c.pos === 'QB' || c.pos === 'RB' || c.pos === 'OL' || c.pos === 'REC';
-/* deck: a rival's key, or a list of card ids. */
+/* deck: a team's or starter deck's key, or a list of card ids. */
 function buildDeck(deck) {
-  const all = (typeof deck === 'string' ? TEAMS[deck].deck : deck).map(id => ({ ...CARDS[id] }));
+  const all = (typeof deck === 'string' ? (TEAMS[deck] || STARTERS[deck]).deck : deck).map(id => ({ ...CARDS[id] }));
   return { off: all.filter(isOff), def: all.filter(c => !isOff(c)) };
 }
 function shuffle(a, rng) {
@@ -231,7 +232,7 @@ function autoplay(a, b, rng = Math.random, playoff = false) {
 }
 const snapshot = s => ({ ...s, slots: { ...s.slots }, routes: { ...s.routes }, attacks: s.attacks.slice(), hand: [] });
 
-const HC = { LANES, LANE_NAME, TIERS, ABILITIES, CARDS, TEAMS, isOff, SLOTS, REC_SLOTS, DEF_SLOTS, QUARTER_DRAW, KEY_BONUS,
+const HC = { LANES, LANE_NAME, TIERS, ABILITIES, CARDS, STARTERS, TEAMS, isOff, SLOTS, REC_SLOTS, DEF_SLOTS, QUARTER_DRAW, KEY_BONUS,
   buildDeck, newGame, draw, has, slotFor, canSign, sign, undoSign, moveReceiver, matchup, playQuarter, isOver, nextQuarter,
   botDraw, botSetup, botSign, botRoutes, botCalls, botAudible, canAudible, autoplay, snapshot, solve };
 if (typeof module !== 'undefined' && module.exports) module.exports = HC; else root.HC = HC;

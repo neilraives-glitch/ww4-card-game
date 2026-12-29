@@ -10,10 +10,21 @@ test('catalogue: 103 unique cards, every ability real and used once', () => {
   assert.deepEqual([...used].sort(), Object.keys(HC.ABILITIES).sort());
   all.filter(c => c.cost >= 4).forEach(c => assert.ok(c.ability));
 });
-test('all seven rival decks are legal', () => {
-  for (const [k, t] of Object.entries(HC.TEAMS)) {
+test('all 24 team decks and both starter decks are legal', () => {
+  assert.equal(Object.keys(HC.TEAMS).length, 24);
+  for (const [k, t] of Object.entries({ ...HC.TEAMS, ...HC.STARTERS })) {
     assert.equal(new Set(t.deck).size, 30, k); t.deck.forEach(id => assert.ok(HC.CARDS[id], id));
     assert.deepEqual(HP.problems(t.deck), [], k);
+  }
+});
+test('teams: ranked once each, eight to a level, and white text is readable on every color', () => {
+  const { RANKS } = require('./teams.js');
+  assert.deepEqual([...RANKS].sort(), Object.keys(HC.TEAMS).sort());
+  for (const l of [0, 1, 2]) assert.equal(Object.values(HC.TEAMS).filter(t => t.level === l).length, 8);
+  for (const t of Object.values(HC.TEAMS)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(t.color.slice(i, i + 2), 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4));
+    assert.ok(1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) >= 4.5, t.id);
+    assert.ok(!t.deck.some(c => ['jericho-vance', 'obadiah-cross', 'dominic-shaw'].includes(c)), t.id);
   }
 });
 test('opening: 4 cards from each deck, $6M, 12 walk-ons', () => {

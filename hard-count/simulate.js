@@ -1,4 +1,4 @@
-/* Balance check: node hard-count/simulate.js [games] [rivals|decisions|collection|season] */
+/* Balance check: node hard-count/simulate.js [games] [ranks|decisions|collection|season] */
 const HC = require('./engine.js'), HP = require('./profile.js'), HS = require('./season.js');
 function seeded(n) { return () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const any = (a, rng) => a[Math.floor(rng() * a.length)];
@@ -25,8 +25,8 @@ function play(teams, pol, rng, stats) {
   const [a, b] = g.sides.map(s => s.score);
   stats.pts += a + b; stats.gap += Math.abs(a - b); stats.w[a > b ? 0 : b > a ? 1 : 2]++;
 }
-const N = +process.argv[2] || 300, mode = process.argv[3] || 'rivals';
-const pc = x => (100 * x).toFixed(0) + '%', NAMES = Object.keys(HC.TEAMS);
+const N = +process.argv[2] || 300, mode = process.argv[3] || 'ranks';
+const pc = x => (100 * x).toFixed(0) + '%', NAMES = Object.keys(HC.STARTERS);
 function run(label, teams, pol = [smart, smart]) {
   const st = { n: 0, ot: 0, pts: 0, gap: 0, w: [0, 0, 0], res: { td: 0, fg: 0, stop: 0, turnover: 0 } };
   const rng = seeded(7);
@@ -39,7 +39,12 @@ const own = deck => ({ team: 'me', deck });
 /* Best cards by power and ability, with some tiers left out. */
 const build = tiers => HP.autofill([], Object.values(HC.CARDS).filter(c => tiers.includes(c.tier)).map(c => c.id));
 const modes = {
-  rivals() { NAMES.forEach((a, i) => NAMES.slice(i + 1).forEach(b => run(a + ' vs ' + b, [a, b]))); },
+  /* Every team against both starter decks, easiest first: the order for RANKS in teams.js. */
+  ranks() {
+    const rng = seeded(3);
+    Object.keys(HC.TEAMS).map(t => { let w = 0; for (let i = 0; i < N; i++) for (const s of NAMES) { const [x, y] = HC.autoplay(t, s, rng); w += x > y ? 1 : x === y ? .5 : 0; } return [w / N / 2, t]; })
+      .sort((x, y) => x[0] - y[0]).forEach(([w, t]) => console.log(pc(w).padStart(4), t, '-', HC.TEAMS[t].level));
+  },
   decisions() { run('comets mirror: smart vs careless', ['comets', 'comets'], [smart, careless]);
     run('comets mirror: smart vs random calls', ['comets', 'comets'], [smart, goodRosterRandomCalls]); },
   /* How far does a bigger collection carry you against a starter deck? */
@@ -50,14 +55,16 @@ const modes = {
   /* Whole seasons with the bot in your seat. */
   season() {
     const rng = seeded(11), full = build(['role', 'starter', 'star', 'superstar']);
-    for (const [label, deck] of [['anvils starter', HC.TEAMS.anvils.deck], ['comets starter', HC.TEAMS.comets.deck], ['full collection', full]]) {
-      const c = {}, wins = {}; let w = 0;
-      for (let i = 0; i < N; i++) {
-        const s = HS.newSeason(1 + i % 2, rng); let g;
-        while ((g = HS.nextGame(s))) HS.advance(s, HC.autoplay(own(deck), g.rival, rng, g.playoff), (a, b, p) => HC.autoplay(a, b, rng, p));
-        c[s.finish] = (c[s.finish] || 0) + 1; w += HS.myRow(s).w; wins[s.champion] = (wins[s.champion] || 0) + 1;
+    for (const [label, deck] of [['anvils starter', HC.STARTERS.anvils.deck], ['comets starter', HC.STARTERS.comets.deck], ['full collection', full]]) {
+      for (const n of [1, 3]) {
+        const c = {}; let w = 0;
+        for (let i = 0; i < N; i++) {
+          const s = HS.newSeason(n, HS.pickRivals(n, null, [], rng)); let g;
+          while ((g = HS.nextGame(s))) HS.advance(s, HC.autoplay(own(deck), g.rival, rng, g.playoff), (a, b, p) => HC.autoplay(a, b, rng, p));
+          c[s.finish] = (c[s.finish] || 0) + 1; w += HS.myRow(s).w;
+        }
+        console.log(label.padEnd(16), 'season', n, 'avg wins', (w / N).toFixed(1), Object.entries(c).map(([k, v]) => k + ' ' + pc(v / N)).join(', '));
       }
-      console.log(label.padEnd(16), 'avg wins', (w / N).toFixed(1), Object.entries(c).map(([k, v]) => k + ' ' + pc(v / N)).join(', '), '| titles', Object.entries(wins).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + pc(v / N)).join(' '));
     }
   },
 };
