@@ -39,6 +39,13 @@ The teams are real USFL, XFL and UFL teams. Their names and logos belong to thei
 `logos/` is git-ignored because this repository is public; without it the game shows team colors and initials.
 Before any public release, get permission or replace the teams: everything about them is in `teams.js` and `logos/`.
 
+## Match prototype
+
+`match/` is a separate try at a deeper match: play cards, tired players, a real field with downs, and answers after both calls are shown.
+It shares only player names, the font and logos with the main game. Two teams for now.
+Run `node hard-count/match/simulate.js 400` to compare ways of playing against the full bot, and `node --test hard-count/match/match.test.js` for the rules.
+To put it on a page of its own, copy `match/`, `cards.js`, `fonts/` and `logos/` into one folder and drop the `../` from the paths in `index.html`.
+
 ## Files
 
 | File | What it is |

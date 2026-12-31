@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hard Count: match prototype</title>
+<meta name="claude:search" content="Hard Count match prototype, a football strategy card game for one player against a bot. Pick the Panthers or the Roughnecks, sign players with a payroll, then call an attack or a defensive stack each snap, add play cards such as Blitz, Screen and Play Action, and answer after both calls are shown. Players tire, the ball moves on a real field, and there are no dice. Painted green football field with trading-card plays.">
+<meta name="theme-color" content="#0b3a22">
+<style>
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--turf:#1d7a43;--turf2:#1a713d;--deep:#0b3a22;--chalk:#fbfaf2;--ink:#14231a;--line:#ffd91c;--starter:#a9d6f7;--star:#ff9fc2;--red:#b3261e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--chalk);font:500 16px/1.35 Archivo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;text-align:left}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+#app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.em{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:var(--chalk);padding:2px;color:var(--ink);font-weight:800;font-stretch:70%;font-size:14px}
+.em img{width:100%;height:100%;object-fit:contain}
+
+.score{display:grid;grid-template-columns:1fr auto 1fr;flex:none;padding-top:env(safe-area-inset-top)}
+.club{display:flex;align-items:center;gap:7px;padding:6px 9px;height:58px}
+.club.r{flex-direction:row-reverse;text-align:right}
+.club div{flex:1;font-weight:800;font-stretch:62%;font-size:16px;line-height:1.1}
+.club small{display:block;font-size:13px;font-weight:600;white-space:nowrap}
+.club b{font-size:29px;font-weight:900;font-stretch:84%;line-height:1;font-variant-numeric:tabular-nums}
+.qtr{display:grid;place-content:center;text-align:center;padding:0 9px;font-weight:600;font-stretch:80%;font-size:13px;line-height:1.15}
+.qtr b{font-size:20px;font-weight:900}
+
+.pitch{flex:none;position:relative;height:84px;overflow:hidden;border-block:3px solid var(--chalk);background:var(--turf2)}
+.pitch i{position:absolute;top:0;bottom:0}
+.ez{width:8%;display:grid;place-items:center;font-style:normal}
+.ez span{writing-mode:vertical-rl;font-weight:900;font-stretch:66%;font-size:15px;line-height:1}
+.yd{width:2px;background:#fff6}.yd em{position:absolute;bottom:2px;left:4px;font-style:normal;font-size:13px;font-weight:700;color:#fffc}
+.los{width:3px;background:#79b8ff}.fd{width:4px;background:var(--line)}
+.ball{position:absolute;top:22px;width:34px;height:22px;margin-left:-17px;transition:left .7s cubic-bezier(.3,.7,.3,1)}
+.sit{flex:none;background:var(--deep);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px}
+.sit strong{display:block;font-size:18px;font-weight:800;font-stretch:84%;line-height:1.1}
+.sit small{font-size:14px;line-height:1.15;display:block}
+.tool{flex:none;min-height:44px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--chalk);font-weight:700;font-stretch:84%;font-size:15px}
+
+.main{flex:1;overflow-y:auto;padding:10px;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px);display:flex;flex-direction:column;gap:9px}
+.main>*{flex:none}
+.main h2{font-size:18px;font-weight:800;font-stretch:84%;line-height:1.15}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ln{background:var(--deep);border-radius:9px;padding:8px;display:grid;gap:5px;align-content:start}
+.ln strong{font-weight:800;font-stretch:80%;font-size:17px;line-height:1}
+.ln p{font-size:14px;line-height:1.2;font-stretch:74%;font-weight:600}
+.ln p u{text-decoration:none;opacity:.75;font-weight:500}
+.ln dl{margin:0;display:grid;grid-template-columns:1fr auto;font-size:14px;font-stretch:78%;line-height:1.3;border-top:1px solid #fff5;padding-top:4px}
+.ln dd{margin:0;font-weight:900;font-variant-numeric:tabular-nums}
+.on,.ln[aria-pressed=true]{background:var(--line);color:var(--ink)}
+.on dl,.ln[aria-pressed=true] dl{border-color:#0005}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{min-height:48px;padding:5px 8px;border-radius:8px;background:var(--chalk);color:var(--ink);font-weight:700;font-stretch:72%;font-size:15px;line-height:1.08}
+.seg small{display:block;font-size:13px;font-weight:600}
+.seg [aria-pressed=true]{outline:4px solid var(--line);outline-offset:-1px}
+.wide{min-height:46px;border-radius:9px;background:var(--deep);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-stretch:82%;font-size:16px}
+.wide small{font-size:14px;font-weight:600}
+.wide[aria-pressed=true]{background:var(--line);color:var(--ink)}
+
+.panel{flex:none;background:var(--chalk);color:var(--ink);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.hand{display:flex;gap:7px;overflow-x:auto;margin:0 -10px;padding:4px 10px 5px;scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+@media(hover:hover) and (pointer:fine){.hand{scrollbar-width:thin}.hand::-webkit-scrollbar{display:block;height:8px}.hand::-webkit-scrollbar-thumb{background:#14231a88;border-radius:4px}}
+.k{flex:none;width:126px;min-height:116px;border-radius:8px;padding:7px 8px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.18;font-stretch:82%}
+.k.off{border-top:9px solid #d9541e}.k.def{border-top:9px solid #2458a8}
+.k strong{display:flex;justify-content:space-between;gap:4px;font-weight:900;font-stretch:72%;font-size:17px;line-height:1.02}
+.k em{font-style:normal;font-weight:700;margin-top:auto;font-size:13px}
+.k.no{background:#e9e9dc;color:#4b574e;box-shadow:none}
+.k[aria-pressed=true]{outline:4px solid var(--line);outline-offset:-2px;background:#fff6bf}
+.row{display:flex;gap:8px;align-items:center}
+.row p{flex:1;font-size:15px;line-height:1.22}
+.go{min-height:50px;padding:6px 18px;border-radius:9px;background:var(--line);color:var(--ink);font-weight:800;font-stretch:88%;font-size:17px;box-shadow:0 3px 0 #c9a500;line-height:1.1;text-align:center}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a500}
+.go:disabled{background:#dcdccb;box-shadow:none;color:#5c665d;transform:none}
+.alt{min-height:48px;padding:4px 13px;border-radius:9px;box-shadow:inset 0 0 0 2px currentColor;font-weight:700;font-stretch:84%;font-size:15px;line-height:1.1;text-align:center}
+.full{width:100%}
+
+.why{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.why div{background:var(--deep);border-radius:9px;padding:9px 10px}
+.why h3{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:800;font-stretch:80%;margin-bottom:4px}
+.why h3 b{font-size:30px;font-weight:900;line-height:1}
+.why p{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-stretch:78%;line-height:1.35}
+.why p.x{color:var(--line);font-weight:700}
+.res{font-size:38px;font-weight:900;font-stretch:88%;line-height:1}
+.calls{display:grid;gap:3px;font-size:16px}
+.calls b{font-weight:800}
+.ans{display:grid;gap:7px}
+.ans button{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-height:52px;padding:7px 11px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);font-size:14px;line-height:1.2}
+.ans strong{display:block;font-size:16px;font-weight:800;font-stretch:84%}
+.ans b{font-size:19px;font-weight:900;font-stretch:80%;text-align:right}
+
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.p{display:flex;align-items:center;gap:6px;height:44px;padding:0 7px;border-radius:6px;color:var(--ink);background:var(--chalk)}
+.p span{flex:1;font-weight:700;font-stretch:66%;font-size:15px;line-height:1.02;overflow:hidden}.p small{display:block;font-size:13px;font-weight:600}
+.p b{font-size:19px;font-weight:900;font-stretch:80%}
+.starter{background:var(--starter)!important}.star{background:var(--star)!important}.superstar{background:var(--ink)!important;color:var(--line)!important}
+.p.walkon{background:none;color:var(--chalk);box-shadow:inset 0 0 0 2px #fff6}
+.p.new{outline:3px solid var(--line);outline-offset:-1px}
+.cr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:56px;border-radius:8px;padding:6px 7px 6px 6px;color:var(--ink);background:var(--chalk)}
+.pw{align-self:stretch;min-height:44px;display:grid;place-content:center;text-align:center;border-radius:5px;font-size:22px;font-weight:900;font-stretch:80%;line-height:1;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.pw small{font-size:13px;font-weight:700;display:block;margin-top:2px}
+.cr strong{display:block;font-weight:800;font-stretch:80%;font-size:16px;line-height:1.1}
+.cr p{font-size:14px;line-height:1.2;font-stretch:88%}
+.sm{min-height:44px;min-width:70px;padding:4px 9px;border-radius:8px;font-weight:800;font-stretch:84%;font-size:15px;background:var(--line);text-align:center;line-height:1.05}
+.sm:disabled{background:none;font-weight:600;color:#4b574e}
+.list{display:grid;gap:5px}
+
+.home{flex:1;overflow-y:auto;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px);padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.home>*{flex:none}
+.home h1{font-size:clamp(60px,20vw,100px);font-weight:900;font-stretch:72%;line-height:.8;letter-spacing:-.02em}
+.home h1 span{display:block}.home h1 span+span{margin-left:.35em}
+.home h2{font-size:21px;font-weight:800;font-stretch:86%}
+.home ol,dialog ol{margin:0;padding-left:21px;display:grid;gap:8px;font-size:16px}
+.team{border-radius:10px;padding:10px;display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;width:100%;box-shadow:0 4px 0 #0004}
+.team .art{background:var(--chalk);color:var(--ink);border-radius:7px;height:92px;padding:7px;display:grid;place-items:center;font-weight:900}
+.team img{max-width:100%;max-height:78px}
+.team strong{display:block;font-size:22px;font-weight:900;font-stretch:80%;line-height:1.05}
+.team small{font-size:15px;line-height:1.25;display:block;margin-top:3px}
+.stats{width:100%;border-collapse:collapse;font-size:16px}.stats td{padding:7px 4px;border-bottom:2px solid #fff5;font-weight:700}.stats td:nth-child(2){font-weight:500;text-align:center}.stats td:last-child{text-align:right}
+dialog{border:0;border-radius:12px;padding:16px;width:min(94vw,440px);max-height:86dvh;overflow:auto;background:var(--chalk);color:var(--ink)}
+dialog::backdrop{background:#0b3a22cc}
+dialog h2{font-size:23px;font-weight:900;font-stretch:84%;line-height:1.1;margin-bottom:6px}
+dialog h3{font-size:16px;font-weight:800;font-stretch:84%;margin:14px 0 4px}
+dialog p{font-size:15px}
+.bk{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px;padding:6px 0;border-bottom:1px solid #14231a33;line-height:1.2}
+.bk.gone{color:#5c665d}.bk.gone strong{text-decoration:line-through}
+.bk span{grid-column:1/-1;font-size:14px}
+.btns{display:grid;gap:9px;margin-top:14px}
+@media(max-width:380px){.club .em{display:none}}
+@media(max-height:720px){.pitch{height:62px}.ball{top:14px}.sit{min-height:46px;padding-block:1px}.main{padding-block:7px;gap:7px}.ln{padding:6px 8px;gap:3px}.ln p{line-height:1.12}.ln dl{line-height:1.2}.k{min-height:104px}.wide{min-height:44px;padding-block:2px}}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-label="Details"></dialog>
+<script src="../cards.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const { PLAYS, PLAYERS, TEAMS, ABILITIES, TIERS, LANES, LANE_NAME, SLOTS, REC, GROUP, RULES } = HM;
+const $ = id => document.getElementById(id), KEY = 'hard-count-match';
+/* S: g game, sel your choice, snap the snap in progress, signed this quarter's signings, news what they signed */
+let S = {};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.g && s.v === 1) S = s; } catch (e) { /* start fresh */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* plays on without saving */ } };
+const team = i => TEAMS[S.g.sides[i].team], me = () => S.g.sides[0], bot = () => S.g.sides[1], attacking = () => S.g.off === 0;
+const last = n => n.split(' ').pop(), ord = n => ['', '1st', '2nd', '3rd', '4th'][n];
+const yds = r => (r.td ? 'TD' : r.pick ? 'INT' : r.yards);
+const said = r => (r.td ? 'Touchdown' : r.pick ? 'Intercepted' : r.lane !== 'run' && !r.yards ? 'Incomplete' : r.yards < 0 ? `Loss of ${-r.yards}` : r.yards === 0 ? 'No gain' : `${r.yards} yards`);
+const money = n => (n ? `$${n}M` : 'Free');
+
+const mark = t => `<span class="em" aria-hidden="true"><img src="../logos/${t.logo}-mark.webp" alt="" data-t="${t.short}"></span>`;
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.replaceWith(e.target.dataset.t); }, true);
+
+const HOW = `<ol><li>Each quarter you get money for two things: signing players and running plays. Spend it all on stars and you can’t answer a Blitz.</li>
+<li>Each snap, both sides call in secret. The offense picks an attack. The defense stacks one attack (+6) or stays balanced (+2 everywhere).</li>
+<li>Whoever carries the ball, and whoever stacks, is tired for the next snap: half power. Watch who needs a rest.</li>
+<li>Add one play card if you like. After both calls are shown, the side that’s losing the snap can play an Answer. If that turns it around, the other side can answer back.</li>
+<li>Four downs to gain 10 yards. Touchdowns are 7. Field goals are 3 and never miss from their 35 or closer. Kicks take no time.</li>
+<li>Four quarters of 8 snaps. If it’s tied, each team gets four snaps from midfield until someone leads.</li></ol>`;
+
+function scoreboard() {
+  const g = S.g, c = i => { const t = team(i), s = g.sides[i]; return `<div class="club ${i ? 'r' : ''}" style="background:${t.color}">${mark(t)}<div>${t.nick}<small>$${s.money}M, ${s.plays.length} ${s.plays.length === 1 ? 'play' : 'plays'}</small></div><b>${s.score}</b></div>`; };
+  return `<header class="score">${c(0)}<button class="qtr" id="menu" data-act="menu"><b>${g.phase === 'over' ? 'Final' : g.ot ? 'OT' : 'Q' + g.quarter}</b>${g.phase === 'over' ? '' : g.snap === 1 ? 'Last snap' : g.snap + ' snaps'}</button>${c(1)}</header>`;
+}
+/* You always attack to the right. */
+const X = (off, ball) => 8 + .84 * (off === 0 ? ball : 100 - ball);
+function pitch(ballAt) {
+  const g = S.g, x = X(g.off, g.ball), f = X(g.off, Math.min(100, g.ball + g.togo));
+  return `<div class="pitch" role="img" aria-label="${spot(g.off, g.ball)}"><i class="ez" style="left:0;background:${team(0).color}"><span>${team(0).short}</span></i><i class="ez" style="right:0;background:${team(1).color}"><span>${team(1).short}</span></i>
+    ${[10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => `<i class="yd" style="left:${8 + .84 * y}%">${y % 20 === 10 ? `<em>${y > 50 ? 100 - y : y}</em>` : ''}</i>`).join('')}
+    <i class="los" style="left:${x}%"></i><i class="fd" style="left:${f}%"></i>
+    <svg class="ball" id="ball" style="left:${ballAt ?? x}%" viewBox="0 0 38 24" aria-hidden="true"><path d="M1 12C8 1 30 1 37 12 30 23 8 23 1 12Z" fill="#7a3d14" stroke="#fbfaf2" stroke-width="1.5"/><path d="M12 12h14M15 9v6M19 9v6M23 9v6" stroke="#fbfaf2" stroke-width="1.8"/></svg></div>`;
+}
+const spot = (off, ball) => (ball === 50 ? 'midfield' : ball < 50 ? `${off ? 'their' : 'your'} ${ball}` : `${off ? 'your' : 'their'} ${100 - ball}`);
+function situation() {
+  const g = S.g, goal = g.ball + g.togo >= 100;
+  return `<div class="sit"><div><strong>${attacking() ? 'Your ball' : 'Their ball'}: ${ord(g.down)} and ${goal ? 'goal' : g.togo}</strong><small>At ${spot(g.off, g.ball)}${g.sides[g.off].last ? `. Last attack: ${LANE_NAME[g.sides[g.off].last].toLowerCase()}` : ''}</small></div><button class="tool" id="scout" data-act="scout">Scout</button></div>`;
+}
+
+const views = {
+  home() {
+    return `<div class="home"><h1><span>Hard</span><span>Count</span></h1><h2>Match prototype: pick a side</h2>
+      ${Object.entries(TEAMS).map(([k, t]) => `<button class="team" style="background:${t.color}" id="side-${k}" data-act="start" data-k="${k}"><span class="art"><img src="../logos/${t.logo}.webp" alt="" data-t="${t.short}"></span><span><strong>${t.city} ${t.nick}</strong><small>${t.style}. ${t.level}. ${t.blurb}</small></span></button>`).join('')}
+      <h2>How it works</h2>${HOW}</div>`;
+  },
+  office() {
+    const g = S.g, s = me(), order = Object.keys(SLOTS), fresh = S.signed.map(x => x.slot);
+    const rows = s.hand.slice().sort((a, b) => order.indexOf(PLAYERS[a].pos) - order.indexOf(PLAYERS[b].pos) || PLAYERS[b].power - PLAYERS[a].power).map(id => {
+      const c = PLAYERS[id], out = HM.at(s, HM.slotFor(s, id)), up = c.power > out.power, can = up && HM.canSign(s, id);
+      return `<div class="cr"><div class="pw ${c.tier}">${c.power}<small>${c.label}</small></div><div><strong>${c.name}</strong><p>${c.ability ? `${ABILITIES[c.ability][0]}: ${ABILITIES[c.ability][1]} ` : ''}Replaces ${out.id ? last(out.name) : 'a walk-on'} (${out.power}).</p></div><button class="sm" id="sign-${id}" data-act="sign" data-k="${id}" ${can ? '' : 'disabled'} aria-label="Sign ${c.name} for ${money(c.cost)}">${up ? `Sign $${c.cost}M` : 'No upgrade'}</button></div>`;
+    }).join('');
+    return scoreboard() + `<div class="main"><h2>${g.quarter === 1 ? 'Sign your opening lineup' : g.quarter === 3 ? `Halftime. ${team(g.off).nick} get the ball` : `Quarter ${g.quarter}: sign players`}</h2>
+      <div class="lineup">${Object.keys(HM.POS).map(k => { const c = HM.at(s, k), n = fresh.includes(k); return `<button class="p ${c.tier} ${n ? 'new' : ''}" id="spot-${k}" data-act="undo" data-k="${k}" ${n ? `aria-label="Undo signing ${c.name}"` : 'disabled'}><span>${c.id ? last(c.name) : 'Walk-on'}<small>${c.label}${n ? ', undo' : ''}</small></span><b>${c.power}</b></button>`; }).join('')}</div>
+      <h2>Available players</h2><div class="list">${rows || '<p>No players left to sign.</p>'}</div></div>
+      <div class="panel"><div class="row"><p><strong>$${s.money}M left</strong> for ${g.snap} snaps. Your plays: ${s.plays.map(p => `${PLAYS[p].name} (${money(HM.costOf(s, p))})`).join(', ')}.</p></div>
+      <div class="row"><button class="alt" id="suggest" data-act="suggest">Sign for me</button><button class="go" style="flex:1" id="ready" data-act="ready">Start the quarter</button></div></div>`;
+  },
+  play() {
+    const g = S.g, off = attacking(), o = g.sides[g.off], d = g.sides[1 - g.off], sel = S.sel, card = sel.card;
+    const name = (s, k) => { const c = HM.at(s, k); return `${c.id ? last(c.name) : 'Walk-on'} ${HM.power(s, k)}${s.tired[k] ? ' <b>tired</b>' : ''}`; };
+    const best = lane => REC.reduce((a, b) => (HM.resolve(g, { lane, who: b, card: null }, { stack: null, card: null }).margin > HM.resolve(g, { lane, who: a, card: null }, { stack: null, card: null }).margin ? b : a));
+    const lanes = LANES.map(l => {
+      const who = l === 'run' ? 'RB' : off && sel.who ? sel.who : best(l), oc = { lane: l, who, card: off && card && PLAYS[card].lanes.includes(l) && sel.lane === l ? card : null };
+      const y = stack => yds(HM.resolve(g, oc, { stack, card: off ? null : card })), mine = l === 'run' ? ['RB', 'OL'] : ['QB', who];
+      return `<button class="ln" id="lane-${l}" data-act="lane" data-k="${l}" aria-pressed="${sel.lane === l}"><strong>${off ? LANE_NAME[l] : 'Stack ' + LANE_NAME[l].split(' ')[0].toLowerCase()}</strong>
+        <p>${mine.map(k => name(o, k)).join('<br>')}<br><u>against</u><br>${GROUP[l].map(k => name(d, k)).join('<br>')}</p>
+        <dl><dt>Stacked</dt><dd>${y(l)}</dd><dt>Balanced</dt><dd>${y(null)}</dd><dt>Left open</dt><dd>${y(l === 'run' ? 'short' : 'run')}</dd></dl></button>`;
+    }).join('');
+    const recs = off && sel.lane && sel.lane !== 'run' ? `<h2>Throw to</h2><div class="seg">${REC.map(k => { const c = HM.at(o, k); return `<button id="who-${k}" data-act="who" data-k="${k}" aria-pressed="${sel.who === k}">${c.id ? last(c.name) : 'Walk-on'} ${HM.power(o, k)}<small>${o.tired[k] ? 'Tired' : c.ability ? ABILITIES[c.ability][0] : 'Fresh'}</small></button>`; }).join('')}</div>` : '';
+    const s = me(), kind = off ? 'off' : 'def', use = p => HM.canPlay(s, p, kind, 'set', off ? sel.lane : null);
+    const sorted = s.plays.map((p, i) => [p, i]).sort((a, b) => use(b[0]) - use(a[0]) || (PLAYS[b[0]].side === kind) - (PLAYS[a[0]].side === kind));
+    const hand = sorted.map(([p, i]) => { const c = PLAYS[p], ok = use(p), cost = HM.costOf(s, p);
+      const why = c.side !== kind ? (c.side === 'off' ? 'On offense' : 'On defense') : c.when === 'answer' ? 'Answer, after calls' : cost > s.money ? 'Too expensive' : !ok ? c.lanes.map(l => LANE_NAME[l].split(' ')[0]).join(' or ') + ' only' : 'Play with your call';
+      return `<button class="k ${c.side} ${ok ? '' : 'no'}" id="card-${i}" data-act="card" data-k="${p}" aria-pressed="${card === p && ok && sel.i === i}" data-i="${i}" ${ok ? '' : 'disabled'}><strong><span>${c.name}</span><span>${money(cost)}</span></strong>${c.text}<em>${why}</em></button>`; }).join('');
+    const ready = off ? sel.lane && (sel.lane === 'run' || sel.who) : sel.lane !== undefined;
+    const say = !ready ? (off ? (sel.lane ? 'Pick who gets the ball.' : 'Pick your attack. Numbers are the yards you’d gain.') : 'Stack an attack or stay balanced. Numbers are yards they’d gain.')
+      : off ? `${LANE_NAME[sel.lane]}${sel.lane === 'run' ? '' : ' to ' + last(HM.at(o, sel.who).name)}${card ? ' with ' + PLAYS[card].name : ''}.` : `${sel.lane ? 'Stack the ' + LANE_NAME[sel.lane].toLowerCase() : 'Stay balanced'}${card ? ' with ' + PLAYS[card].name : ''}.`;
+    const kicks = off ? `${HM.canKick(g) ? '<button class="alt" id="kick" data-act="kick">Kick for 3</button>' : ''}${g.down === 4 && !g.ot && !HM.canKick(g) ? '<button class="alt" id="punt" data-act="punt">Punt</button>' : ''}` : '';
+    return scoreboard() + pitch() + situation() + `<div class="main"><div class="lanes">${lanes}</div>${recs}
+      ${off ? '' : `<button class="wide" id="lane-none" data-act="lane" data-k="" aria-pressed="${sel.lane === null}">Stay balanced<small>+2 everywhere, nobody tires</small></button>`}${S.news ? `<p>${S.news}</p>` : ''}</div>
+      <div class="panel"><div class="hand" id="hand">${hand || '<p>No plays left this quarter.</p>'}</div><div class="row"><p>${say}</p>${kicks}<button class="go" id="snap" data-act="snap" ${ready ? '' : 'disabled'}>${off ? 'Snap' : 'Set'}</button></div></div>`;
+  },
+  reveal() {
+    const g = S.g, n = S.snap, r = n.done || HM.resolve(g, n.oc, n.dc, n.played), off = n.off === 0;
+    const call = (i, c) => { const w = i ? 'They' : 'You', isO = i === n.off; return `<p>${w} ${isO ? `called ${c.lane === 'run' ? 'a run' : `a ${LANE_NAME[c.lane].toLowerCase()} to ${last(n.names[c.who])}`}` : c.stack ? `stacked the ${LANE_NAME[c.stack].toLowerCase()}` : 'stayed balanced'}${c.card ? ` with <b>${PLAYS[c.card].name}</b>` : ''}.</p>`; };
+    const col = (title, list, total) => `<div><h3>${title}<b>${total}</b></h3>${list.map(([t, v, x]) => `<p class="${x === 'x' ? 'x' : ''}"><span>${x === 'x' ? t : last(t) === 'Walk-on' ? 'Walk-on' : last(t)}${x === 'tired' ? ' (tired)' : ''}</span><span>${x === 'x' && v > 0 ? '+' : ''}${v}</span></p>`).join('')}</div>`;
+    const answered = n.played.map(a => `<p>${(a.side === 'off') === off ? 'You' : 'They'} answered with <b>${PLAYS[a.card].name}</b>${a.lane ? `, switching to ${a.lane === 'run' ? 'a run' : 'a ' + LANE_NAME[a.lane].toLowerCase()}` : ''}.</p>`).join('');
+    const body = `<div class="main"><div class="calls">${call(n.off, n.oc)}${call(1 - n.off, n.dc)}${answered}</div><p class="res" id="res">${said(r)}</p><div class="why">${off ? col('You', r.off, r.offTotal) + col('They', r.def, r.defTotal) : col('You', r.def, r.defTotal) + col('They', r.off, r.offTotal)}</div></div>`;
+    if (n.done) {
+      const e = n.event, after = { td: `${off ? 'You score' : 'They score'} 7.`, pick: off ? 'They take over.' : 'You take over.', first: 'First down.', downs: off ? 'Stopped on 4th down. They take over.' : 'You stopped them on 4th down. Your ball.', gain: '' }[e];
+      return scoreboard() + n.pitch + `<div class="sit"><div><strong>${after || `${ord(n.down + 1)} and ${n.togo - r.yards}`}</strong><small>${tiredNote()}</small></div><button class="tool" id="scout" data-act="scout">Scout</button></div>` + body + `<div class="panel"><button class="go full" id="next" data-act="next">${g.phase === 'over' ? 'See the final' : g.phase === 'office' ? (g.quarter === 3 ? 'Go to halftime' : `Go to quarter ${g.quarter}`) : 'Next snap'}</button></div>`;
+    }
+    const opts = bestAnswers(HM.answers(g, 0, n.oc, n.dc, n.played));
+    return scoreboard() + pitch() + situation() + body + `<div class="panel"><strong>You’re losing this snap. Answer?</strong><div class="ans">${opts.map(({ a, r: x }, i) => `<button id="ans-${i}" data-act="answer" data-k="${i}"><span><strong>${PLAYS[a.card].name}, ${money(HM.costOf(me(), a.card))}</strong>${a.lane ? `Switch to ${a.lane === 'run' ? 'a run' : `a ${LANE_NAME[a.lane].toLowerCase()} to ${last(HM.at(me(), a.who).name)}`}.` : PLAYS[a.card].text}</span><b>${said(x)}</b></button>`).join('')}</div><button class="alt full" id="pass" data-act="pass">Don’t answer</button></div>`;
+  },
+  end() {
+    const g = S.g, [a, b] = g.sides.map(s => s.score), n = (i, f) => g.log.filter(e => e.off === i && f(e)), sum = (i, f) => n(i, f).reduce((t, e) => t + (e.yards || 0), 0), row = (t, f) => `<tr><td>${f(0)}</td><td>${t}</td><td>${f(1)}</td></tr>`;
+    return scoreboard() + `<div class="home" style="padding-top:20px"><h1 style="font-size:64px">${a > b ? 'You win' : b > a ? 'You lose' : 'Tied'}</h1><p>${team(0).nick} ${a}, ${team(1).nick} ${b}${g.ot ? ' in overtime' : ''}.</p>
+      <table class="stats"><tbody>${row('Running yards', i => sum(i, e => e.lane === 'run'))}${row('Passing yards', i => sum(i, e => e.lane && e.lane !== 'run' && e.event !== 'pick'))}${row('Touchdowns', i => n(i, e => e.event === 'td').length)}${row('Field goals', i => n(i, e => e.event === 'fg').length)}${row('Interceptions thrown', i => n(i, e => e.event === 'pick').length)}${row('Plays used', i => g.sides[i].used.length)}${row('Money unspent', i => '$' + g.sides[i].money + 'M')}</tbody></table>
+      <button class="go" id="again" data-act="start" data-k="${g.sides[0].team}">Play again</button><button class="alt" id="swap" data-act="start" data-k="${g.sides[1].team}">Switch sides</button><button class="alt" id="quit" data-act="home">Back to the start</button></div>`;
+  },
+};
+/* One entry per card; for Audible, the best new attack in each lane. */
+function bestAnswers(list) {
+  const m = new Map();
+  for (const x of list) { const k = x.a.card + (x.a.lane || ''), y = m.get(k), v = r => (r.pick ? -99 : r.yards) + r.margin / 100; if (!y || v(x.r) > v(y.r)) m.set(k, x); }
+  return [...m.values()];
+}
+function tiredNote() {
+  const g = S.g, names = i => Object.keys(g.sides[i].tired).map(k => last(HM.at(g.sides[i], k).name));
+  const a = names(0), b = names(1);
+  return [a.length ? `Your tired: ${a.join(', ')}.` : '', b.length ? `Theirs: ${b.join(', ')}.` : ''].join(' ') || 'Everyone is fresh.';
+}
+
+function render(moveTo) {
+  const g = S.g, view = !g ? 'home' : S.snap ? 'reveal' : g.phase === 'office' ? 'office' : g.phase === 'over' ? 'end' : 'play';
+  const old = document.activeElement && document.activeElement.id, main = document.querySelector('.main,.home'), top = main && S._v === view ? main.scrollTop : 0, h = $('hand'), left = h ? h.scrollLeft : 0;
+  $('app').innerHTML = views[view]();
+  const now = document.querySelector('.main,.home'); if (now) now.scrollTop = top;
+  if ($('hand') && S._v === view && !S._reset) $('hand').scrollLeft = left;
+  S._v = view; S._reset = false;
+  if (old && $(old)) $(old).focus({ preventScroll: true });
+  if (moveTo !== undefined && $('ball')) requestAnimationFrame(() => requestAnimationFrame(() => { if ($('ball')) $('ball').style.left = moveTo + '%'; }));
+  save();
+}
+function newSel() { S.sel = {}; S._reset = true; }
+/* Work through the answers until it's your turn to choose, or the snap is done. */
+function advance() {
+  const g = S.g, n = S.snap; let i;
+  while ((i = HM.toAnswer(g, n.oc, n.dc, n.played, n.asked)) !== null) {
+    if (i === 0) { if (HM.answers(g, 0, n.oc, n.dc, n.played).length) return render(); n.asked.push(0); continue; }
+    n.asked.push(1);
+    const a = HM.botAnswer(g, 1, n.oc, n.dc, n.played);
+    if (a) { HM.spend(bot(), a.card); n.played.push(a); }
+  }
+  const r = HM.resolve(g, n.oc, n.dc, n.played), from = X(g.off, g.ball), to = X(g.off, r.pick ? Math.min(99, g.ball + (r.lane === 'deep' ? 20 : 5)) : Math.max(1, g.ball + r.yards));
+  n.pitch = pitch(to); n.down = g.down; n.togo = g.togo; n.done = r;
+  n.event = HM.finishSnap(g, r).event; S.signed = []; S.news = '';
+  render(); // start the ball where it was, then let it travel
+  const b = $('ball'); b.style.transition = 'none'; b.style.left = from + '%'; b.getBoundingClientRect(); b.style.transition = ''; b.style.left = to + '%';
+}
+const acts = {
+  home() { S = {}; },
+  start(k) { const o = Object.keys(TEAMS).find(t => t !== k); S = { v: 1, g: HM.newGame(k, o), sel: {}, signed: [], news: '' }; $('dlg').close(); },
+  sign(k) { if (HM.canSign(me(), k)) S.signed.push(HM.sign(me(), k)); },
+  /* Undo that spot's latest signing. */
+  undo(k) { const i = S.signed.map(x => x.slot).lastIndexOf(k); if (i >= 0) HM.unsign(me(), S.signed.splice(i, 1)[0]); },
+  suggest() { while (S.signed.length) HM.unsign(me(), S.signed.pop()); const s = me(), before = { ...s.slots }, hand = s.hand.slice(), cash = s.money;
+    HM.botSign(S.g, 0); const ids = hand.filter(id => !s.hand.includes(id)); s.slots = before; s.hand = hand; s.money = cash; ids.forEach(id => S.signed.push(HM.sign(s, id))); },
+  ready() {
+    const had = Object.values(bot().slots); HM.botSign(S.g, 1); S.signed = [];
+    const got = Object.values(bot().slots).filter(id => id && !had.includes(id)).map(id => `${last(PLAYERS[id].name)} (${PLAYERS[id].label}, ${PLAYERS[id].power})`);
+    S.news = got.length ? `They signed ${got.join(', ')}.` : 'They signed nobody.'; S.g.phase = 'play'; newSel();
+  },
+  lane(k) { const s = S.sel; s.lane = k || null; if (attacking()) { if (k === 'run') s.who = null; else if (!s.who) s.who = REC.reduce((a, b) => (HM.power(me(), b) > HM.power(me(), a) ? b : a)); if (s.card && !PLAYS[s.card].lanes.includes(k)) s.card = null; } },
+  who(k) { S.sel.who = k; },
+  card(k, el) { const i = +el.dataset.i, s = S.sel; if (s.card === k && s.i === i) s.card = null; else { s.card = k; s.i = i; if (attacking() && !s.lane && PLAYS[k].lanes.length === 1) acts.lane(PLAYS[k].lanes[0]); } },
+  snap() {
+    const g = S.g, s = S.sel, off = attacking(), theirs = HM.botCall(g, 1, Math.random);
+    const mine = off ? { lane: s.lane, who: s.lane === 'run' ? 'RB' : s.who, card: s.card || null } : { stack: s.lane, card: s.card || null };
+    [[me(), mine], [bot(), theirs]].forEach(([x, c]) => { if (c.card) HM.spend(x, c.card); });
+    const o = g.sides[g.off];
+    S.snap = { off: g.off, oc: off ? mine : theirs, dc: off ? theirs : mine, played: [], asked: [], names: Object.fromEntries(['RB', ...REC].map(k => [k, HM.at(o, k).name])) };
+    advance(); return true;
+  },
+  answer(k) { const n = S.snap, x = bestAnswers(HM.answers(S.g, 0, n.oc, n.dc, n.played))[+k]; if (!x) return; HM.spend(me(), x.a.card); n.played.push(x.a); n.asked.push(0); advance(); return true; },
+  pass() { S.snap.asked.push(0); advance(); return true; },
+  next() { S.snap = null; newSel(); theirKick(); },
+  kick() { HM.kick(S.g); S.news = 'Your field goal is good.'; newSel(); theirKick(); },
+  punt() { HM.punt(S.g); S.news = 'You punted.'; newSel(); theirKick(); },
+  scout() { dialog(scout()); return true; },
+  menu() { dialog(`<h2>How it works</h2>${HOW}<div class="btns"><button class="go" data-act="close">Back to the game</button><button class="alt" data-act="quit">End this match</button></div>`); return true; },
+  quit() { $('dlg').close(); S = {}; },
+  close() { $('dlg').close(); return true; },
+};
+/* The bot decides on a kick before you set your defense. */
+function theirKick() {
+  const g = S.g; if (g.phase !== 'play' || g.off !== 1) return;
+  const k = HM.botKick(g); if (!k) return;
+  const from = spot(1, g.ball); HM[k](g);
+  S.news = k === 'kick' ? `They kicked a field goal from ${from}.` : `They punted from ${from}.`;
+}
+function dialog(html) { $('dlg').innerHTML = html; $('dlg').showModal(); $('dlg').scrollTop = 0; }
+function scout() {
+  const s = bot(), left = {}, gone = {};
+  s.plays.concat(s.book).forEach(p => { left[p] = (left[p] || 0) + 1; }); s.used.forEach(p => { gone[p] = (gone[p] || 0) + 1; });
+  const book = k => Object.keys(PLAYS).filter(p => PLAYS[p].side === k && (left[p] || gone[p])).map(p => `<div class="bk ${left[p] ? '' : 'gone'}"><strong>${PLAYS[p].name}, ${money(HM.costOf(s, p))}</strong><b>${left[p] ? `${left[p]} left` : 'Used'}</b><span>${PLAYS[p].text}</span></div>`).join('');
+  const stars = x => Object.keys(HM.POS).filter(k => HM.at(x, k).ability).map(k => { const c = HM.at(x, k); return `<div class="bk"><strong>${c.name} (${c.label}, ${c.power})</strong><b>${x.tired[k] ? 'Tired' : ''}</b><span>${ABILITIES[c.ability][0]}: ${ABILITIES[c.ability][1]}</span></div>`; }).join('') || '<p>None yet.</p>';
+  return `<h2>Scouting the ${team(1).nick}</h2><p>They hold ${s.plays.length} of the ${s.plays.length + s.book.length} plays they have left, and $${s.money}M.</p><h3>${attacking() ? 'Their defensive plays' : 'Their offensive plays'}</h3>${book(attacking() ? 'def' : 'off')}<h3>Their stars</h3>${stars(s)}<h3>Your stars</h3>${stars(me())}<h3>${attacking() ? 'Their offensive plays' : 'Their defensive plays'}</h3>${book(attacking() ? 'off' : 'def')}<div class="btns"><button class="go" data-act="close">Back</button></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; if (!acts[b.dataset.act](b.dataset.k, b)) render(); });
+render();
+}
+</script>
+</body>
+</html>
